@@ -25,6 +25,7 @@ Back-end only template for .NET projects with Minimal APIs, Worker Services, and
    - Open Copilot Chat
    - Type: `@workspace /environment-check` — verify the environment is healthy
    - Type: `@workspace /project-setup` — configure your project identity, security baseline, license, and compliance
+6. Rename `.github/dependabot.yml.template` to `.github/dependabot.yml` and commit it, so that Dependabot keeps your dependencies and dev container up to date
 
 ### What's Included
 

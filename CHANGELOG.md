@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - `verify-devcontainers.sh` — builds and starts the workspace, MinimalApi and Blazor dev containers, then checks the SDK, throwaway `dotnet new` builds and vulnerable packages inside them. Runs locally on Docker or Podman, and on pull requests that touch the dev containers or templates
+- **Dependabot tracks every dev container, SDK and tool manifest** in this repository, including the template sources in `base/` and `overlays/`. The .NET images and `global.json` move in one pull request, and new .NET majors are ignored
+- `.github/dependabot.yml.template` in every template — rename it to `dependabot.yml` in a new project to turn on weekly updates
 
 ### Changed
 - **Workspace dev container moved to .NET 11** — `11.0-resolute` (Ubuntu 26.04) pinned by digest in a Dockerfile, with Node 26 LTS on the `node:2` feature
