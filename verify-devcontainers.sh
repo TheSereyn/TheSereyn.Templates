@@ -112,23 +112,18 @@ start_container() {
   fi
 }
 
-# The SDK must match the major.minor of global.json, or of the image tag for the
-# workspace, which has no global.json. `dotnet --version` itself fails when the
-# installed SDK cannot satisfy the global.json pin.
+# The SDK in use must be the one the Dockerfile copies in. `dotnet --version`
+# itself fails when that SDK cannot satisfy the global.json pin.
 check_sdk() {
-  local dest="$WORK_DIR/$TARGET" expected actual
-  if [[ -f "$dest/global.json" ]]; then
-    expected="$(jq -r '.sdk.version' "$dest/global.json")"
-  else
-    expected="$(sed -nE 's/^FROM [^:]+:([0-9]+\.[0-9]+).*/\1/p' "$dest/.devcontainer/Dockerfile")"
-  fi
+  local expected actual
+  expected="$(sed -nE 's|^FROM [^ ]*/dotnet/sdk:([0-9]+\.[0-9]+\.[0-9]+).*|\1|p' "$WORK_DIR/$TARGET/.devcontainer/Dockerfile")"
   if ! actual="$(in_container 'dotnet --version')"; then
-    fail "no installed SDK satisfies $expected"
+    fail "SDK $expected does not satisfy global.json"
     return
   fi
   echo "SDK: expected $expected, resolved $actual"
-  if [[ -z "$expected" || "$(cut -d. -f1,2 <<< "$actual")" != "$(cut -d. -f1,2 <<< "$expected")" ]]; then
-    fail "SDK $actual does not match $expected"
+  if [[ -z "$expected" || "$actual" != "$expected" ]]; then
+    fail "SDK $actual does not match $expected in the Dockerfile"
   fi
 }
 

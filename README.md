@@ -69,7 +69,7 @@ bash validate.sh
 
 ### Workspace Dev Container
 
-Open the repository in VS Code with the Dev Containers extension. The container has the .NET 11 SDK, Node 26 and the GitHub CLI. The image is pinned by digest in `.devcontainer/Dockerfile`.
+Open the repository in VS Code with the Dev Containers extension. The container has the .NET 11 SDK, Node 26 and the GitHub CLI. `.devcontainer/Dockerfile` copies the SDK from the official .NET SDK image into the dev container image, and pins both by digest.
 
 After changing the features in `.devcontainer/devcontainer.json`, regenerate the lockfile with `devcontainer upgrade --workspace-folder .` and commit it. Verification fails when the lockfile is out of date.
 
