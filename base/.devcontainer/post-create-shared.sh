@@ -4,9 +4,13 @@
 # Idempotent: safe to re-run on container rebuild.
 set -euo pipefail
 
-# ── Pinned versions (update here when upgrading) ──────────────────────
-NUGET_MCP_VERSION="1.2.3"
-SPECKIT_SOURCE="git+https://github.com/github/spec-kit.git"
+# ── Pinned versions ───────────────────────────────────────────────────
+# Tool versions live in manifests next to this script, where Dependabot can
+# read them. Only the microsoftdocs/mcp commit is updated here by hand.
+DEVCONTAINER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+NUGET_MCP_VERSION="$(jq -er '.tools["nuget.mcp.server"].version' "$DEVCONTAINER_DIR/.config/dotnet-tools.json")"
+UV_REQUIREMENT="$(grep -E '^uv==' "$DEVCONTAINER_DIR/requirements.txt")"
+SPECKIT_REQUIREMENT="$(grep -E '^specify-cli==' "$DEVCONTAINER_DIR/requirements.txt")"
 MSDOCS_COMMIT="933e0c5044b938cbeb23709e1cb125c8d93395c0"
 # ──────────────────────────────────────────────────────────────────────
 
@@ -36,24 +40,16 @@ fi
 
 # ── NuGet MCP server ─────────────────────────────────────────────────
 echo "--> Installing NuGet MCP server (pinned v${NUGET_MCP_VERSION})"
-if dotnet tool list -g 2>/dev/null | grep -q "nuget.mcp.server"; then
-  echo "  nuget.mcp.server: already installed"
-else
-  dotnet tool install -g nuget.mcp.server --version "$NUGET_MCP_VERSION"
-fi
+# Installs the tool when it is missing, and otherwise moves it to the pinned version
+dotnet tool update -g nuget.mcp.server --version "$NUGET_MCP_VERSION" --allow-downgrade
 
 # ── uv + Spec Kit CLI ────────────────────────────────────────────────
-echo "--> Installing uv (Python package manager)"
-python3 -m pip install --user --quiet uv
+echo "--> Installing uv (pinned ${UV_REQUIREMENT})"
+python3 -m pip install --user --quiet "$UV_REQUIREMENT"
 export PATH="$HOME/.local/bin:$PATH"
 
-echo "--> Installing Spec Kit CLI (latest available)"
-if command -v specify &>/dev/null; then
-  echo "  specify-cli: updating to latest available"
-  uv tool install --force specify-cli --from "$SPECKIT_SOURCE"
-else
-  uv tool install specify-cli --from "$SPECKIT_SOURCE"
-fi
+echo "--> Installing Spec Kit CLI (pinned ${SPECKIT_REQUIREMENT})"
+uv tool install --force "$SPECKIT_REQUIREMENT"
 
 # ── Microsoft Docs MCP skills (pinned to commit SHA) ─────────────────
 echo "--> Installing microsoftdocs/mcp skills (pinned ${MSDOCS_COMMIT:0:12})"

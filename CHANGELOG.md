@@ -11,7 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `verify-devcontainers.sh` — builds and starts the workspace, MinimalApi and Blazor dev containers, then checks the SDK, throwaway `dotnet new` builds and vulnerable packages inside them. Runs locally on Docker or Podman, and on pull requests that touch the dev containers or templates
 
 ### Changed
-- **Workspace dev container moved to .NET 11** — `11.0-resolute` (Ubuntu 26.04) pinned by digest in a Dockerfile, with Node 26 LTS on the `node:2` feature. The generated templates are still on .NET 10
+- **Workspace dev container moved to .NET 11** — `11.0-resolute` (Ubuntu 26.04) pinned by digest in a Dockerfile, with Node 26 LTS on the `node:2` feature
+- **Templates moved to .NET 11** — `net11.0`, SDK 11.0.100 or later, and the same digest-pinned `11.0-resolute` (Ubuntu 26.04) image as the workspace, with Node 26 LTS and Python 3.15
+- **StyleCop.Analyzers 1.3.180** replaces the 1.2 beta. Its new rules apply at their default severity, so existing code may report new errors
+- **Dev container tool versions moved into manifests** — `.devcontainer/.config/dotnet-tools.json`, `.devcontainer/requirements.txt` and, for Blazor, `.devcontainer/package.json`. Rebuilding the container moves installed tools to the pinned versions
+- Dev container tools updated: NuGet MCP server 1.4.23, uv 0.14.0, Spec Kit 1.5.1 (now pinned, from PyPI), Playwright 1.66.1, Playwright CLI 0.1.27 and Playwright MCP 0.0.88
+- An unreachable vulnerability feed (NU1900) no longer fails a build. Vulnerable packages still do
+- `verify-devcontainers.sh` also fails when an installed tool differs from its manifest
 - `.editorconfig` in every template — nine style and design rules that the SDK's starter `Program.cs` breaks are now suggestions in `Program.cs`. CA5394 (insecure `Random`) stays an error, so the sample weather code still has to be removed
 
 ### Fixed

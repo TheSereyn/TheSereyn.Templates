@@ -12,7 +12,7 @@ Composition workspace for .NET project templates. Composes shared base files + p
 
 ## What's Included in Each Template
 
-- **DevContainer** — .NET 10, Node 22, GitHub CLI, Azure CLI
+- **DevContainer** — .NET 11, Node 26, Python 3.15, GitHub CLI, Azure CLI
 - **MCP Servers** — Microsoft Learn, GitHub
 - **Spec Kit** — Spec-Driven Development (specifications, plans, task decomposition)
 - **Squad** — AI development team, auto-installed via DevContainer
@@ -75,7 +75,7 @@ After changing the features in `.devcontainer/devcontainer.json`, regenerate the
 
 ### Verifying the Dev Containers
 
-`verify-devcontainers.sh` starts the workspace, MinimalApi and Blazor dev containers, then builds throwaway `dotnet new` projects inside the template containers and checks their packages for known vulnerabilities. Pull requests that touch the dev containers or templates run the same script.
+`verify-devcontainers.sh` starts the workspace, MinimalApi and Blazor dev containers, then checks inside the template containers that the installed tools match their manifests, builds throwaway `dotnet new` projects and checks their packages for known vulnerabilities. Pull requests that touch the dev containers or templates run the same script.
 
 Run it on the container host, not inside the dev container. It needs `jq`, Docker or Podman, and the Dev Container CLI (Node 22.12 or later):
 

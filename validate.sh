@@ -31,7 +31,7 @@ for overlay_dir in overlays/*/; do
   [ -f "$OVERLAY" ] || continue
   OVERLAY_NAME="$(basename "$overlay_dir")"
   # Compare structural keys that MUST stay in sync
-  for key in '.image' '.features' '.remoteUser' '.containerUser' '.containerEnv' '.runArgs' '.postCreateCommand'; do
+  for key in '.build' '.features' '.remoteUser' '.containerUser' '.containerEnv' '.runArgs' '.postCreateCommand'; do
     BASE_VAL=$(jq -r "$key // empty" "$BASE")
     OVERLAY_VAL=$(jq -r "$key // empty" "$OVERLAY")
     if [ "$BASE_VAL" != "$OVERLAY_VAL" ]; then

@@ -30,7 +30,7 @@ Back-end only template for .NET projects with Minimal APIs, Worker Services, and
 
 | Component | Description |
 |-----------|-------------|
-| **Dev Container** | .NET 10, Node 22, GitHub CLI, Azure CLI |
+| **Dev Container** | .NET 11, Node 26, Python 3.15, GitHub CLI, Azure CLI |
 | **MCP Servers** | Microsoft Learn, GitHub |
 | **Spec Kit** | Spec-Driven Development — specifications, plans, and task decomposition |
 | **Squad** | AI development team — implementation orchestrator after planning |

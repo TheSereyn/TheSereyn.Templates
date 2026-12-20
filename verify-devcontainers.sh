@@ -11,8 +11,9 @@ set -euo pipefail
 #   minimalapi   Composed MinimalApi output (CLI uses the same dev container)
 #   blazor       Composed Blazor output
 #
-# These fail the run: container build or post-create, SDK version, throwaway
-# `dotnet new` + build, vulnerable packages, and validate.sh in the workspace.
+# These fail the run: container build or post-create, SDK version, tool versions
+# that differ from the manifests in .devcontainer/, throwaway `dotnet new` +
+# build, vulnerable packages, and validate.sh in the workspace.
 # These only warn: outdated packages, `dotnet sdk check`.
 #
 # Usage:
@@ -131,6 +132,43 @@ check_sdk() {
   fi
 }
 
+# Print "name version" for each tool pinned in the .devcontainer/ manifests.
+pinned_tools() {
+  local dir="$WORK_DIR/$TARGET/.devcontainer"
+  jq -er '.tools | to_entries[] | "\(.key) \(.value.version)"' "$dir/.config/dotnet-tools.json" || return
+  sed -nE 's/^([A-Za-z0-9._-]+)==([^[:space:]]+).*/\1 \2/p' "$dir/requirements.txt" || return
+  [[ ! -f "$dir/package.json" ]] \
+    || jq -er '.dependencies | to_entries[] | "\(.key) \(.value)"' "$dir/package.json"
+}
+
+# The installed tools must be the versions the manifests pin.
+check_tools() {
+  local pinned installed missing
+  if ! pinned="$(pinned_tools)"; then
+    fail "could not read the pinned tool versions"
+    return
+  fi
+  if ! installed="$(in_container '
+    set -eo pipefail
+    export PATH="$HOME/.local/bin:$PATH"
+    dotnet tool list -g | awk "NR > 2 { print \$1, \$2 }"
+    uv --version | cut -d " " -f 1,2
+    uv tool list | sed -nE "s/^([^ ]+) v([^ ]+).*/\1 \2/p"
+    npm list -g --depth=0 --json | jq -r ".dependencies // {} | to_entries[] | \"\(.key) \(.value.version)\""')"; then
+    echo "$installed"
+    fail "could not list the installed tools"
+    return
+  fi
+  echo "Pinned tools:"
+  echo "$pinned"
+  missing="$(comm -23 <(sort <<< "$pinned") <(sort <<< "$installed"))"
+  if [[ -n "$missing" ]]; then
+    echo "Installed tools:"
+    echo "$installed"
+    fail "pinned tools not installed at that version: $(paste -sd ';' <<< "$missing")"
+  fi
+}
+
 check_sdk_updates() {
   local report
   if ! report="$(in_container 'dotnet sdk check')"; then
@@ -197,6 +235,8 @@ verify_target() {
   start_container || return 0
   check_sdk
   check_sdk_updates
+  # The workspace container has no tool manifests.
+  [[ "$TARGET" == "workspace" ]] || check_tools
   case "$TARGET" in
     workspace) in_container 'bash validate.sh' || fail "validate.sh fails in the container" ;;
     minimalapi) check_project webapi; check_project console ;;
