@@ -30,7 +30,7 @@ Full-stack template for .NET projects with Minimal APIs, Blazor UI, Worker Servi
 
 | Component | Description |
 |-----------|-------------|
-| **Dev Container** | .NET 10, Node 22, GitHub CLI, Azure CLI |
+| **Dev Container** | .NET 11, Node 26, Python 3.15, GitHub CLI, Azure CLI |
 | **MCP Servers** | Microsoft Learn, GitHub, Playwright |
 | **Spec Kit** | Spec-Driven Development — specifications, plans, and task decomposition |
 | **Squad** | AI development team — implementation orchestrator after planning |
