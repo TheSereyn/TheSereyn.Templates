@@ -22,6 +22,7 @@ This project uses a **Dev Container** for a consistent development environment. 
    - Open Copilot Chat
    - Type: `@workspace /environment-check` — verify the environment is healthy
    - Type: `@workspace /project-setup` — configure your project identity, security baseline, license, and compliance
+5. Rename `.github/dependabot.yml.template` to `.github/dependabot.yml` and commit it, so that Dependabot keeps your dependencies and dev container up to date
 
 ### Manual Setup (Without Copilot)
 
@@ -38,6 +39,7 @@ If GitHub Copilot is unavailable, the Dev Container still provides a complete .N
    ```
 3. Configure StyleCop by reviewing `stylecop.json` and `.editorconfig`
 4. Review `.copilot/skills/` for documented conventions and patterns
+5. Rename `.github/dependabot.yml.template` to `.github/dependabot.yml` and commit it, so that Dependabot keeps your dependencies and dev container up to date
 
 ### What's Included
 
