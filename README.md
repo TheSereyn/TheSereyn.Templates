@@ -30,6 +30,8 @@ TheSereyn.Templates/
 │   ├── blazor/
 │   └── cli/
 ├── compose.sh      # Merges base + overlay → output/<template>/
+├── validate.sh     # Composes and checks every template
+├── verify-devcontainers.sh  # Builds and checks the dev containers
 └── output/         # .gitignored — composed template repos (build artifacts)
 ```
 
@@ -60,6 +62,29 @@ dev → PR → main → tag (v*) → compose-and-publish workflow
 ls output/TheSereyn.Templates.MinimalApi/
 ls output/TheSereyn.Templates.Blazor/
 ls output/TheSereyn.Templates.CLI/
+
+# Validate the composed templates
+bash validate.sh
+```
+
+### Workspace Dev Container
+
+Open the repository in VS Code with the Dev Containers extension. The container has the .NET 11 SDK, Node 26 and the GitHub CLI. The image is pinned by digest in `.devcontainer/Dockerfile`.
+
+After changing the features in `.devcontainer/devcontainer.json`, regenerate the lockfile with `devcontainer upgrade --workspace-folder .` and commit it. Verification fails when the lockfile is out of date.
+
+### Verifying the Dev Containers
+
+`verify-devcontainers.sh` starts the workspace, MinimalApi and Blazor dev containers, then builds throwaway `dotnet new` projects inside the template containers and checks their packages for known vulnerabilities. Pull requests that touch the dev containers or templates run the same script.
+
+Run it on the container host, not inside the dev container. It needs `jq`, Docker or Podman, and the Dev Container CLI (Node 22.12 or later):
+
+```bash
+npm install -g @devcontainers/cli@0.93.0
+
+bash verify-devcontainers.sh                        # every target, on Docker
+bash verify-devcontainers.sh --docker-path podman   # on Podman
+bash verify-devcontainers.sh --only minimalapi      # one target
 ```
 
 ## License

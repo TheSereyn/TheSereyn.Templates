@@ -39,7 +39,6 @@ Run local validation in a modern Linux shell with the following tools:
 
 - Bash with `mapfile`
 - `jq`
-- Python 3
 - Standard Linux utilities, including `find`, `cp`, `sort`, `comm`, `sed`, and `wc`
 
 A container runtime such as Docker or Podman and the .NET SDK are optional for
@@ -66,6 +65,9 @@ Before pushing, run the same validation as the PR workflow from the repository r
 ```bash
 bash validate.sh
 ```
+
+For changes to the dev containers or shared build settings, also run
+`verify-devcontainers.sh`. See [Verifying the Dev Containers](README.md#verifying-the-dev-containers).
 
 ## Making Changes
 
