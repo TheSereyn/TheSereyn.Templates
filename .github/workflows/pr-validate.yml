@@ -16,3 +16,41 @@ jobs:
 
       - name: Validate templates
         run: bash validate.sh
+
+  # Job-level filter: a workflow-level one would also skip validate-compose.
+  devcontainer-changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 2 # the merge commit and its first parent, the base branch
+
+      - name: Check for dev container changes
+        id: diff
+        run: |
+          files="$(git diff --name-only HEAD^1 HEAD -- \
+            .devcontainer base overlays compose.sh templates.json \
+            verify-devcontainers.sh .github/workflows/pr-validate.yml)"
+          echo "${files:-No dev container changes}"
+          echo "changed=$([ -n "$files" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+  verify-devcontainers:
+    needs: devcontainer-changes
+    if: needs.devcontainer-changes.outputs.changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [workspace, minimalapi, blazor]
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Install the Dev Container CLI
+        run: npm install -g @devcontainers/cli@0.93.0
+
+      - name: Verify dev container
+        run: bash verify-devcontainers.sh --only ${{ matrix.target }}

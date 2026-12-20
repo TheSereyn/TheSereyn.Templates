@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `verify-devcontainers.sh` — builds and starts the workspace, MinimalApi and Blazor dev containers, then checks the SDK, throwaway `dotnet new` builds and vulnerable packages inside them. Runs locally on Docker or Podman, and on pull requests that touch the dev containers or templates
+
+### Changed
+- **Workspace dev container moved to .NET 11** — `11.0-resolute` (Ubuntu 26.04) pinned by digest in a Dockerfile, with Node 26 LTS on the `node:2` feature. The generated templates are still on .NET 10
+- `.editorconfig` in every template — nine style and design rules that the SDK's starter `Program.cs` breaks are now suggestions in `Program.cs`. CA5394 (insecure `Random`) stays an error, so the sample weather code still has to be removed
+
+### Fixed
+- `validate.sh` checks JSON with `jq` instead of Python, so it also passes inside the workspace dev container, whose Python has no `json` module
+
+### Removed
+- `--userns=keep-id` from the workspace dev container — Docker rejects it, and the Dev Container CLI adds it on Podman
+
 ## [0.5.0] - 2026-04-14
 
 ### Added

@@ -16,7 +16,7 @@ for entry in "${ENTRIES[@]}"; do
   FILE_COUNT=$(find "$DIR" -type f | wc -l)
   [ "$FILE_COUNT" -ge 5 ] || { echo "::error::Only $FILE_COUNT files found in $DIR (expected >= 5)"; FAILED=1; continue; }
   for json in $(find "$DIR" -name "*.json" 2>/dev/null); do
-    python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$json" \
+    jq -es 'length == 1' "$json" >/dev/null \
       || { echo "::error::Invalid JSON: $json"; FAILED=1; }
   done
   echo "$repo_name: OK ($FILE_COUNT files)"

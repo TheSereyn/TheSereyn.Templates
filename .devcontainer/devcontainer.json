@@ -1,10 +1,12 @@
 {
   "name": "TheSereyn.Templates - Dev Container",
-  "image": "mcr.microsoft.com/devcontainers/dotnet:dev-10.0-noble",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
 
   "features": {
-    "ghcr.io/devcontainers/features/node:1": {
-      "version": "22"
+    "ghcr.io/devcontainers/features/node:2": {
+      "version": "26"
     },
     "ghcr.io/devcontainers/features/github-cli:1": {}
   },
@@ -24,7 +26,6 @@
     "HOME": "/home/vscode"
   },
   "runArgs": [
-    "--userns=keep-id",
     "--security-opt=label=disable"
   ],
 
