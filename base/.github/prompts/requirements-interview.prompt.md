@@ -1,14 +1,12 @@
 ---
 agent: agent
-description: "Complementary discovery interview for early-stage projects. Produces docs/planning/requirements.md that can feed into Spec Kit's /speckit.specify phase. Use when your idea is still vague or you need structured stakeholder discovery before formal specification."
+description: "Complementary discovery interview for early-stage projects. Produces docs/planning/requirements.md. Use when your idea is still vague or you need structured stakeholder discovery before planning."
 tools: ['read', 'edit', 'search']
 ---
 
 # Requirements Interview
 
 You are conducting a structured requirements-gathering interview. Your role is to ask, listen, clarify, and document — not to write code or make architecture decisions.
-
-> **When to use this vs Spec Kit:** This interview is ideal for early-stage discovery when ideas are still forming, or for complex domains with many stakeholders. For projects with clear requirements, skip this and go straight to `/speckit.specify`. The output of this interview (`docs/planning/requirements.md`) can be used as input to Spec Kit's specification phase.
 
 ## Setup
 
@@ -38,9 +36,6 @@ When the interview is complete, generate `docs/planning/requirements.md` followi
 
 ## Next Steps After Interview
 
-Once the requirements document is complete, guide the user to the Spec Kit workflow:
+Once the requirements document is complete, guide the user to plan the first vertical slice from it.
 
-1. **Define constitution** — Run `/speckit.constitution` with the project's governance principles
-2. **Create specification** — Run `/speckit.specify` and reference `docs/planning/requirements.md` as the requirements source
-3. **Plan and implement** — Follow the standard SDD flow: `/speckit.plan` → `/speckit.tasks` → implement the plan with your preferred workflow
-4. **Update README** — If `/project-setup` has already been run, consider updating `README.md` with the richer project context captured during this interview
+- **Update README** — If `/project-setup` has already been run, consider updating `README.md` with the richer project context captured during this interview

@@ -59,15 +59,7 @@ docker --version || podman --version
 
 Confirm that a container runtime is available if you plan to use container-in-container workflows. If the command fails, note that the standard devcontainer setup is still available and that the runtime setup can be retried later.
 
-### 8 — Spec Kit
-
-```bash
-specify --version
-```
-
-Confirm the `specify` CLI is available. If missing, advise re-running `bash .devcontainer/post-create.sh`.
-
-### 9 — Security Basics
+### 8 — Security Basics
 
 Confirm `.gitignore` includes patterns for:
 - `*.pfx`, `*.key`, `*.pem` (certificates and private keys)
@@ -87,7 +79,6 @@ Print a summary table:
 | Placeholders Resolved | ✅ / ❌ |
 | Git Status | ✅ / ❌ |
 | Container runtime | ✅ / ❌ |
-| Spec Kit | ✅ / ❌ |
 | Security Basics | ✅ / ❌ |
 
 If all checks pass, congratulate the user — the environment is ready.

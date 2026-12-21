@@ -1,3 +1,0 @@
-# Dev container tools. post-create-shared.sh reads the versions from here.
-uv==0.14.0
-specify-cli==1.5.1

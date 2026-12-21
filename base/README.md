@@ -45,24 +45,18 @@ If GitHub Copilot is unavailable, the Dev Container still provides a complete .N
 
 | Component | Description |
 |-----------|-------------|
-| **Dev Container** | .NET 11, Node 26, Python 3.15, GitHub CLI, Azure CLI |
+| **Dev Container** | .NET 11, Node 26, GitHub CLI, Azure CLI |
 | **MCP Servers** | Microsoft Learn, GitHub |
-| **Spec Kit** | Spec-Driven Development — specifications, plans, and task decomposition |
 | **Container Runtime Setup** | Optional Docker/Podman detection and container-in-container guidance |
-| **Skills** | TUnit testing, project conventions, spec-driven development, security (modular skill tree), code analyzers |
+| **Skills** | TUnit testing, project conventions, security (modular skill tree), code analyzers |
 | **Prompts** | Environment check, project setup, compliance setup, pre-container setup, requirements interview, security and compliance review |
 | **Code Quality** | StyleCop Analyzers, Roslyn Analyzers, .editorconfig, nullable reference types |
 
 ### Development Workflow
 
-This project uses **Spec-Driven Development** with Spec Kit:
+Use the `requirements-gathering` skill to capture requirements, then implement in small vertical slices.
 
-1. `/speckit.constitution` — Define project governance and principles
-2. `/speckit.specify` — Capture what to build and why
-3. `/speckit.plan` → `/speckit.tasks` — Technical plan and task breakdown
-4. Implement the plan with your preferred agent or workflow
-
-For early-stage discovery, run `/requirements-interview` before specifying (optional).
+For early-stage discovery, run `/requirements-interview` first (optional).
 
 ```bash
 # Build the solution

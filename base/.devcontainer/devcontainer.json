@@ -11,10 +11,7 @@
     "ghcr.io/devcontainers/features/github-cli:1": {
       "version": "2"
     },
-    "ghcr.io/devcontainers/features/azure-cli:1": {},
-    "ghcr.io/devcontainers/features/python:1": {
-      "version": "3.15"
-    }
+    "ghcr.io/devcontainers/features/azure-cli:1": {}
   },
 
   "customizations": {
