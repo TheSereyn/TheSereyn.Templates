@@ -17,7 +17,7 @@ Full-stack template for .NET projects with Minimal APIs, Blazor UI, Worker Servi
 
 ### First-Time Setup
 
-1. Complete the **[pre-container setup](.github/prompts/pre-container-setup.prompt.md)** — install prerequisites on your local machine
+1. Install the prerequisites above on your local machine
 2. Click **"Use this template"** on GitHub to create your new repository
 3. Clone your new repo and open it in VS Code
 4. When prompted, click **"Reopen in Container"**
@@ -31,10 +31,9 @@ Full-stack template for .NET projects with Minimal APIs, Blazor UI, Worker Servi
 
 | Component | Description |
 |-----------|-------------|
-| **Dev Container** | .NET 11, Node 26, GitHub CLI, Azure CLI |
-| **MCP Servers** | Microsoft Learn, GitHub, Playwright |
+| **Dev Container** | .NET 11, Node 26, Claude Code, GitHub CLI, Azure CLI |
+| **MCP Servers** | Microsoft Learn, NuGet (`.mcp.json`) |
 | **Skills** | TUnit testing, project conventions, Blazor architecture, CSS design system, security (modular skill tree), RFC compliance, code analyzers |
-| **Prompts** | Environment check, project setup, compliance setup, pre-container setup, requirements interview, hire security architect |
 | **Code Quality** | Roslyn Analyzers, .editorconfig, nullable reference types |
 | **Browser Automation** | [Playwright CLI](https://playwright.dev/docs/getting-started-cli) — agent-driven browser testing and automation |
 

@@ -17,9 +17,9 @@ set -euo pipefail
 #   ./compose.sh --only blazor     Compose only the blazor overlay
 #   ./compose.sh --dry-run         Show what would be composed without writing
 #
-# Drift note: The Blazor overlay replaces devcontainer.json and mcp-config.json
-# entirely. If the base versions of these files change, check the Blazor overlay
-# copies for divergence and reconcile manually.
+# Drift note: The Blazor overlay replaces devcontainer.json
+# entirely. If the base version changes, check the Blazor overlay
+# copy for divergence and reconcile manually.
 #
 # Future — mixin/layer support: When 3+ templates share a common overlay
 # fragment (e.g., Playwright setup), introduce a mixins/ directory and process
