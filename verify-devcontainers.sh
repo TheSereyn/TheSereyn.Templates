@@ -10,10 +10,13 @@ set -euo pipefail
 #   workspace    This repository's own .devcontainer/
 #   minimalapi   Composed MinimalApi output (CLI uses the same dev container)
 #   blazor       Composed Blazor output
+#   universal    Composed Universal output (base image, no language)
 #
 # These fail the run: container build or post-create, SDK version, tool versions
 # that differ from the manifests in .devcontainer/, a missing Claude Code CLI,
-# throwaway `dotnet new` + build, vulnerable packages, and validate.sh in the workspace.
+# throwaway `dotnet new` + build, vulnerable packages, plugins from enabledPlugins
+# that post-create.sh did not install, gh older than 2.94, and validate.sh in the
+# workspace.
 # These only warn: outdated packages, `dotnet sdk check`.
 #
 # Usage:
@@ -24,13 +27,13 @@ set -euo pipefail
 # Run it on the container host, not inside a dev container.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ALL_TARGETS=(workspace minimalapi blazor)
+ALL_TARGETS=(workspace minimalapi blazor universal)
 TARGETS=("${ALL_TARGETS[@]}")
 DOCKER_PATH="docker"
 
 usage_error() {
   echo "Error: $1" >&2
-  echo "Usage: $0 [--only workspace|minimalapi|blazor] [--docker-path <path>]" >&2
+  echo "Usage: $0 [--only workspace|minimalapi|blazor|universal] [--docker-path <path>]" >&2
   exit 2
 }
 
@@ -88,8 +91,8 @@ prepare_target() {
     tar -C "$SCRIPT_DIR" --exclude=./.git --exclude=./output -cf - . | tar -C "$dest" -xf -
   else
     local repo
-    repo="$(jq -er --arg overlay "$TARGET" \
-      '.[] | select(.overlay == $overlay) | .repo | split("/") | last' "$SCRIPT_DIR/templates.json")"
+    repo="$(jq -er --arg name "$TARGET" \
+      '.[] | select(.name == $name) | .repo | split("/") | last' "$SCRIPT_DIR/templates.json")"
     # A .git here would come from a local clone of the downstream repository.
     tar -C "$SCRIPT_DIR/output/$repo" --exclude=./.git -cf - . | tar -C "$dest" -xf -
   fi
@@ -170,6 +173,32 @@ check_claude() {
   echo "Claude Code: $version"
 }
 
+# The workflow skills use the sub-issue and blocking flags of gh 2.94 or later.
+check_gh() {
+  local version
+  if ! version="$(in_container 'gh --version' | sed -nE 's/^gh version ([0-9]+\.[0-9]+).*/\1/p')" || [[ -z "$version" ]]; then
+    fail "gh --version does not run"
+    return
+  fi
+  echo "GitHub CLI: $version"
+  if [[ "$(printf '%s\n' 2.94 "$version" | sort -V | head -1)" != 2.94 ]]; then
+    fail "gh $version is older than 2.94"
+  fi
+}
+
+# post-create.sh must have installed every plugin in enabledPlugins.
+check_plugins() {
+  local settings="$WORK_DIR/$TARGET/.claude/settings.json" list plugin
+  if ! list="$(in_container 'claude plugin list')"; then
+    fail "claude plugin list does not run"
+    return
+  fi
+  echo "$list"
+  while IFS= read -r plugin; do
+    grep -qF "${plugin%@*}" <<< "$list" || fail "plugin $plugin is not installed"
+  done < <(jq -r '.enabledPlugins // {} | to_entries[] | select(.value == true) | .key' "$settings")
+}
+
 check_sdk_updates() {
   local report
   if ! report="$(in_container 'dotnet sdk check')"; then
@@ -234,11 +263,16 @@ verify_target() {
   echo "=== Verifying $TARGET ==="
   prepare_target
   start_container || return 0
-  check_sdk
-  check_sdk_updates
+  # The Universal container has no .NET, and no tool manifests.
+  if [[ "$TARGET" != "universal" ]]; then
+    check_sdk
+    check_sdk_updates
+  fi
   # The workspace container has no tool manifests.
-  [[ "$TARGET" == "workspace" ]] || check_tools
+  [[ "$TARGET" == "workspace" || "$TARGET" == "universal" ]] || check_tools
   check_claude
+  check_gh
+  [[ "$TARGET" == "workspace" ]] || check_plugins
   case "$TARGET" in
     workspace) in_container 'bash validate.sh' || fail "validate.sh fails in the container" ;;
     minimalapi) check_project webapi; check_project console ;;

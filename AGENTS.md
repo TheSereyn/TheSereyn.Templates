@@ -2,22 +2,28 @@
 
 This repository composes .NET templates.
 
-- `base/` contains source shared by every template.
-- `overlays/<template>/` adds or replaces files for one template. A
-  `*.append.md` file is appended to the matching base file instead.
-- `templates.json` lists the templates and their downstream repos.
+- `layers/<layer>/` holds the files one layer adds. Each template is an
+  ordered list of layers in `templates.json`, applied left to right.
+- A file at a new path is added and a file at an existing path replaces
+  it. `NAME.append.md` is appended to `NAME.md`, and `NAME.merge.json` is
+  deep-merged into `NAME.json`, so both stack from layer to layer.
+- `templates.json` lists the templates, their layers and their downstream
+  repos.
 - `output/` is a build artifact. Never edit it.
 
-Template agent instructions are `base/AGENTS.md` plus each overlay's
-`AGENTS.append.md`. Skills live in `.claude/skills/` in `base/` and in
-each overlay. See `.claude/skills/template-management` for the details and
+Template agent instructions are the lowest layer's `AGENTS.md` plus each
+higher layer's `AGENTS.append.md`. Skills live in `.claude/skills/` in each
+layer. See `.claude/skills/template-management` for the details and
 [CONTRIBUTING.md](CONTRIBUTING.md) for prerequisites and conventions.
 
 ## Rules
 
-- After any change to `base/`, `overlays/`, `compose.sh` or
-  `templates.json`, run `bash compose.sh`, check the output of every
-  affected template, then run `bash validate.sh`.
+- After any change to `layers/`, `compose.sh` or `templates.json`, run
+  `bash compose.sh`, check the output of every affected template, then run
+  `bash validate.sh`. `bash scripts/compare-output.sh` lists every output
+  file a change adds, removes or changes against `origin/dev`.
+- After a change to `compose.sh` or `validate.sh`, run
+  `bash tests/compose.test.sh`.
 - The downstream template repos are generated outputs. Never change them
   directly. Fix them here, and the fix ships with the next release.
 - Branch from `dev` and open pull requests into `dev`. Never push to `main`.

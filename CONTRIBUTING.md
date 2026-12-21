@@ -11,33 +11,36 @@
 
 ## Composition Model
 
-This repository uses a base + overlay composition model:
+This repository builds each template from an ordered list of layers:
 
-- **`base/`** — Files shared across ALL templates. Changes here affect every template.
-- **`overlays/<template>/`** — Per-template additions and overrides. Same path as base → replaces. New path → added. `*.append.md` → content appended to the matching base file.
+- **`layers/<layer>/`** — The files one layer adds. A layer used by several templates is written once.
+- **`templates.json`** — Each template's name, downstream repo and layers, applied left to right.
 - **`output/`** — Gitignored build artifacts. Never edit directly.
 
 ### Template layout
 
 Each composed template has:
 
-- `AGENTS.md` — agent instructions. Shared text lives in `base/AGENTS.md`, and each overlay adds its section in `AGENTS.append.md`. Do not add a `CLAUDE.md`
-- `.claude/skills/<name>/SKILL.md` — Claude Code skills. Shared skills go in `base/.claude/skills/`, template-specific ones in `overlays/<template>/.claude/skills/`. A skill copied into several overlays must stay identical; `validate.sh` warns when the copies drift
+- `AGENTS.md` — agent instructions. The lowest layer holds `AGENTS.md`, and each higher layer adds its section in `AGENTS.append.md`. Do not add a `CLAUDE.md`
+- `.claude/skills/<name>/SKILL.md` — Claude Code skills, each in the lowest layer that every template using it shares. Keep a skill in one layer; `validate.sh` warns when two layers ship the same one
 - `.claude/settings.json` and `.claude/hooks/` — permissions and the first-run `/setup` reminder
 - `.mcp.json` — MCP servers (Microsoft Learn, NuGet)
 - `.devcontainer/` — the dev container, with Claude Code installed
 
-### Overlay Semantics
+### Layer Rules
 
-| Overlay file | Behaviour |
-|-------------|-----------|
-| Same path as base | Replaces the base version entirely |
-| New path (not in base) | Added to the composed output |
-| `*.append.md` | Content appended to the matching base file (strip `.append` from name) |
+Layers are applied left to right. For each layer:
+
+| Layer file | Behaviour |
+|------------|-----------|
+| New path | Added to the composed output |
+| Same path as a lower layer | Replaces the lower layer's version |
+| `NAME.append.md` | Appended to `NAME.md`, so appends stack from layer to layer. With no `NAME.md` below, it becomes `NAME.md` |
+| `NAME.merge.json` | Deep-merged into `NAME.json` with jq: objects merge key by key, arrays are joined with duplicates removed. `NAME.json` must exist in a lower layer or the same one |
 
 ### Composition is Authoritative
 
-**The composition workspace is the single source of truth.** Downstream template repositories (`TheSereyn.Templates.MinimalApi`, `TheSereyn.Templates.Blazor`, `TheSereyn.Templates.CLI`) are generated from this workspace on every tag push. Any direct commits to downstream repos will be **overwritten** on the next publish.
+**The composition workspace is the single source of truth.** Downstream template repositories (`TheSereyn.Templates.Universal`, `TheSereyn.Templates.MinimalApi`, `TheSereyn.Templates.Blazor`, `TheSereyn.Templates.CLI`) are generated from this workspace on every tag push. Any direct commits to downstream repos will be **overwritten** on the next publish.
 
 If you need to hotfix a downstream repo, make the change here and republish.
 
@@ -66,6 +69,9 @@ ls output/
 
 # Compose a single template
 bash compose.sh --only minimalapi
+
+# List the output files a change adds, removes or changes against origin/dev
+bash scripts/compare-output.sh
 ```
 
 ### Validating Changes
@@ -73,6 +79,7 @@ bash compose.sh --only minimalapi
 Before pushing, run the same validation as the PR workflow from the repository root.
 
 ```bash
+bash tests/compose.test.sh   # after changing compose.sh or validate.sh
 bash validate.sh
 ```
 
@@ -82,7 +89,7 @@ For changes to the dev containers or shared build settings, also run
 ## Making Changes
 
 1. Branch from `dev`: `git checkout -b feature/your-feature dev`
-2. Make changes in `base/` or `overlays/`
+2. Make changes in `layers/` (and `templates.json` when a template's layers change)
 3. Run `bash validate.sh` from the repository root
 4. Commit and push
 5. Open a PR to `dev`
@@ -106,9 +113,9 @@ For changes to the dev containers or shared build settings, also run
 
 ## Adding a New Template
 
-1. Create `overlays/<template-name>/` directory
-2. Add template-specific files and overrides
-3. Add the template to `templates.json` at the repo root (overlay name and downstream repo). `compose.sh`, `validate.sh` and the publish workflow matrix all read this file, so the workflow needs no edit.
+1. Create `layers/<template-name>/` for the template's own files
+2. Add a README and any template-specific files, appends and merge files
+3. Add the template to `templates.json` at the repo root (name, downstream repo and layers). `compose.sh`, `validate.sh` and the publish workflow matrix all read this file, so the workflow needs no edit.
 4. Create the downstream repository at `TheSereyn/TheSereyn.Templates.<TemplateName>`
 5. Add `TEMPLATE_PUSH_TOKEN` to repository secrets (see `docs/setup/workflow-secrets.md`)
 
