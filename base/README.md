@@ -37,7 +37,7 @@ If GitHub Copilot is unavailable, the Dev Container still provides a complete .N
    ```bash
    dotnet new sln -n {{PROJECT_NAME}}
    ```
-3. Configure StyleCop by reviewing `stylecop.json` and `.editorconfig`
+3. Review the analyzer rules in `.editorconfig` and `Directory.Build.props`
 4. Review `.copilot/skills/` for documented conventions and patterns
 5. Rename `.github/dependabot.yml.template` to `.github/dependabot.yml` and commit it, so that Dependabot keeps your dependencies and dev container up to date
 
@@ -50,7 +50,7 @@ If GitHub Copilot is unavailable, the Dev Container still provides a complete .N
 | **Container Runtime Setup** | Optional Docker/Podman detection and container-in-container guidance |
 | **Skills** | TUnit testing, project conventions, security (modular skill tree), code analyzers |
 | **Prompts** | Environment check, project setup, compliance setup, pre-container setup, requirements interview, security and compliance review |
-| **Code Quality** | StyleCop Analyzers, Roslyn Analyzers, .editorconfig, nullable reference types |
+| **Code Quality** | Roslyn Analyzers, .editorconfig, nullable reference types |
 
 ### Development Workflow
 

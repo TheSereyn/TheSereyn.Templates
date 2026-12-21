@@ -35,7 +35,7 @@ Full-stack template for .NET projects with Minimal APIs, Blazor UI, Worker Servi
 | **MCP Servers** | Microsoft Learn, GitHub, Playwright |
 | **Skills** | TUnit testing, project conventions, Blazor architecture, CSS design system, security (modular skill tree), RFC compliance, code analyzers |
 | **Prompts** | Environment check, project setup, compliance setup, pre-container setup, requirements interview, hire security architect |
-| **Code Quality** | StyleCop Analyzers, Roslyn Analyzers, .editorconfig, nullable reference types |
+| **Code Quality** | Roslyn Analyzers, .editorconfig, nullable reference types |
 | **Browser Automation** | [Playwright CLI](https://playwright.dev/docs/getting-started-cli) — agent-driven browser testing and automation |
 
 ### Development Workflow
@@ -103,7 +103,6 @@ See the `project-conventions`, `tunit-testing`, `blazor-architecture`, and `css-
 ## Dependencies
 
 - [Roslyn Analyzers](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/overview) — code quality and style analysis via `Directory.Build.props`
-- [StyleCop Analyzers](https://github.com/DotNetAnalyzers/StyleCopAnalyzers) — formatting and structure rules via `Directory.Build.props`
 - [TUnit](https://tunit.dev/) — testing framework on Microsoft Testing Platform
 - [Playwright CLI](https://playwright.dev/docs/getting-started-cli) — browser automation for coding agents, installed via DevContainer
 

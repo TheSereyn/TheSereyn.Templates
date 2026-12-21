@@ -16,7 +16,7 @@ Composition workspace for .NET project templates. Composes shared base files + p
 - **MCP Servers** — Microsoft Learn, GitHub
 - **Skills** — TUnit testing, project conventions, security (modular skill tree), code analyzers
 - **Prompts** — Environment check, project setup, compliance setup, pre-container setup
-- **Code Quality** — StyleCop Analyzers, Roslyn Analyzers, .editorconfig, nullable reference types
+- **Code Quality** — Roslyn Analyzers, .editorconfig, nullable reference types
 
 ## Workspace Structure
 

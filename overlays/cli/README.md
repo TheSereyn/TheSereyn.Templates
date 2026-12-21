@@ -35,7 +35,7 @@ Command-line application template for .NET projects with System.CommandLine and 
 | **MCP Servers** | Microsoft Learn, GitHub |
 | **Skills** | TUnit testing, CLI development, project conventions, security (modular skill tree), code analyzers |
 | **Prompts** | Environment check, project setup, compliance setup, pre-container setup, requirements interview, hire security architect |
-| **Code Quality** | StyleCop Analyzers, Roslyn Analyzers, .editorconfig, nullable reference types |
+| **Code Quality** | Roslyn Analyzers, .editorconfig, nullable reference types |
 
 ### Development Workflow
 
@@ -87,7 +87,6 @@ See the `cli-development` and `project-conventions` skills for detailed guidance
 - [System.CommandLine](https://learn.microsoft.com/dotnet/standard/commandline/) — command-line parsing and invocation (Microsoft-maintained, MIT)
 - [Spectre.Console](https://spectreconsole.net/) — rich terminal output (.NET Foundation, MIT)
 - [Roslyn Analyzers](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/overview) — code quality and style analysis via `Directory.Build.props`
-- [StyleCop Analyzers](https://github.com/DotNetAnalyzers/StyleCopAnalyzers) — formatting and structure rules via `Directory.Build.props`
 - [TUnit](https://tunit.dev/) — testing framework on Microsoft Testing Platform
 
 ## License

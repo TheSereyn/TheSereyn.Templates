@@ -35,7 +35,7 @@ Back-end only template for .NET projects with Minimal APIs, Worker Services, and
 | **MCP Servers** | Microsoft Learn, GitHub |
 | **Skills** | TUnit testing, project conventions, security (modular skill tree), RFC compliance, code analyzers |
 | **Prompts** | Environment check, project setup, compliance setup, pre-container setup, requirements interview, hire security architect |
-| **Code Quality** | StyleCop Analyzers, Roslyn Analyzers, .editorconfig, nullable reference types |
+| **Code Quality** | Roslyn Analyzers, .editorconfig, nullable reference types |
 
 ### Development Workflow
 
@@ -83,7 +83,6 @@ See the `project-conventions` and `tunit-testing` skills for detailed guidance.
 ## Dependencies
 
 - [Roslyn Analyzers](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/overview) — code quality and style analysis via `Directory.Build.props`
-- [StyleCop Analyzers](https://github.com/DotNetAnalyzers/StyleCopAnalyzers) — formatting and structure rules via `Directory.Build.props`
 - [TUnit](https://tunit.dev/) — testing framework on Microsoft Testing Platform
 
 ## License
