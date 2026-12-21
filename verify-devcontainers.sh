@@ -131,7 +131,6 @@ check_sdk() {
 pinned_tools() {
   local dir="$WORK_DIR/$TARGET/.devcontainer"
   jq -er '.tools | to_entries[] | "\(.key) \(.value.version)"' "$dir/.config/dotnet-tools.json" || return
-  sed -nE 's/^([A-Za-z0-9._-]+)==([^[:space:]]+).*/\1 \2/p' "$dir/requirements.txt" || return
   [[ ! -f "$dir/package.json" ]] \
     || jq -er '.dependencies | to_entries[] | "\(.key) \(.value)"' "$dir/package.json"
 }
@@ -145,10 +144,7 @@ check_tools() {
   fi
   if ! installed="$(in_container '
     set -eo pipefail
-    export PATH="$HOME/.local/bin:$PATH"
     dotnet tool list -g | awk "NR > 2 { print \$1, \$2 }"
-    uv --version | cut -d " " -f 1,2
-    uv tool list | sed -nE "s/^([^ ]+) v([^ ]+).*/\1 \2/p"
     npm list -g --depth=0 --json | jq -r ".dependencies // {} | to_entries[] | \"\(.key) \(.value.version)\""')"; then
     echo "$installed"
     fail "could not list the installed tools"

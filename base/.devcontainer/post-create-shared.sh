@@ -9,8 +9,6 @@ set -euo pipefail
 # read them. Only the microsoftdocs/mcp commit is updated here by hand.
 DEVCONTAINER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 NUGET_MCP_VERSION="$(jq -er '.tools["nuget.mcp.server"].version' "$DEVCONTAINER_DIR/.config/dotnet-tools.json")"
-UV_REQUIREMENT="$(grep -E '^uv==' "$DEVCONTAINER_DIR/requirements.txt")"
-SPECKIT_REQUIREMENT="$(grep -E '^specify-cli==' "$DEVCONTAINER_DIR/requirements.txt")"
 MSDOCS_COMMIT="933e0c5044b938cbeb23709e1cb125c8d93395c0"
 # ──────────────────────────────────────────────────────────────────────
 
@@ -20,7 +18,6 @@ COPILOT_DIR="/home/vscode/.copilot"
 echo "--> Verifying tool versions"
 dotnet --info
 node --version
-python3 --version
 gh --version
 az --version
 
@@ -29,7 +26,7 @@ echo "--> Configuring shell integration"
 if ! grep -qF "$BASHRC_MARKER" /home/vscode/.bashrc 2>/dev/null; then
   cat >> /home/vscode/.bashrc << 'BASHRC'
 # TheSereyn devcontainer managed block
-# Ensure ~/.local/bin is on PATH (uv tools, pip --user installs)
+# Ensure ~/.local/bin is on PATH (user-installed tools)
 export PATH="$HOME/.local/bin:$PATH"
 # End TheSereyn managed block
 BASHRC
@@ -42,14 +39,6 @@ fi
 echo "--> Installing NuGet MCP server (pinned v${NUGET_MCP_VERSION})"
 # Installs the tool when it is missing, and otherwise moves it to the pinned version
 dotnet tool update -g nuget.mcp.server --version "$NUGET_MCP_VERSION" --allow-downgrade
-
-# ── uv + Spec Kit CLI ────────────────────────────────────────────────
-echo "--> Installing uv (pinned ${UV_REQUIREMENT})"
-python3 -m pip install --user --quiet "$UV_REQUIREMENT"
-export PATH="$HOME/.local/bin:$PATH"
-
-echo "--> Installing Spec Kit CLI (pinned ${SPECKIT_REQUIREMENT})"
-uv tool install --force "$SPECKIT_REQUIREMENT"
 
 # ── Microsoft Docs MCP skills (pinned to commit SHA) ─────────────────
 echo "--> Installing microsoftdocs/mcp skills (pinned ${MSDOCS_COMMIT:0:12})"

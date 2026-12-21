@@ -31,25 +31,18 @@ Full-stack template for .NET projects with Minimal APIs, Blazor UI, Worker Servi
 
 | Component | Description |
 |-----------|-------------|
-| **Dev Container** | .NET 11, Node 26, Python 3.15, GitHub CLI, Azure CLI |
+| **Dev Container** | .NET 11, Node 26, GitHub CLI, Azure CLI |
 | **MCP Servers** | Microsoft Learn, GitHub, Playwright |
-| **Spec Kit** | Spec-Driven Development — specifications, plans, and task decomposition |
-| **Squad** | AI development team — implementation orchestrator after planning |
-| **Skills** | TUnit testing, project conventions, spec-driven development, Blazor architecture, CSS design system, security (modular skill tree), RFC compliance, code analyzers |
+| **Skills** | TUnit testing, project conventions, Blazor architecture, CSS design system, security (modular skill tree), RFC compliance, code analyzers |
 | **Prompts** | Environment check, project setup, compliance setup, pre-container setup, requirements interview, hire security architect |
 | **Code Quality** | StyleCop Analyzers, Roslyn Analyzers, .editorconfig, nullable reference types |
 | **Browser Automation** | [Playwright CLI](https://playwright.dev/docs/getting-started-cli) — agent-driven browser testing and automation |
 
 ### Development Workflow
 
-This project uses **Spec-Driven Development** with Spec Kit and Squad:
+Use the `requirements-gathering` skill to capture requirements, then implement in small vertical slices.
 
-1. `/speckit.constitution` — Define project governance and principles
-2. `/speckit.specify` — Capture what to build and why
-3. `/speckit.plan` → `/speckit.tasks` — Technical plan and task breakdown
-4. `@squad` — Implementation orchestration with specialist agents
-
-For early-stage discovery, run `/requirements-interview` before specifying (optional).
+For early-stage discovery, run `/requirements-interview` first (optional).
 
 ## Architecture
 
@@ -112,7 +105,6 @@ See the `project-conventions`, `tunit-testing`, `blazor-architecture`, and `css-
 - [Roslyn Analyzers](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/overview) — code quality and style analysis via `Directory.Build.props`
 - [StyleCop Analyzers](https://github.com/DotNetAnalyzers/StyleCopAnalyzers) — formatting and structure rules via `Directory.Build.props`
 - [TUnit](https://tunit.dev/) — testing framework on Microsoft Testing Platform
-- [Squad](https://github.com/bradygaster/squad) — AI development team, installed via DevContainer
 - [Playwright CLI](https://playwright.dev/docs/getting-started-cli) — browser automation for coding agents, installed via DevContainer
 
 ## License

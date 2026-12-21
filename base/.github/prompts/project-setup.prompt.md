@@ -1,6 +1,6 @@
 ---
 agent: agent
-description: "In-container project setup. Run this from Copilot Chat after the environment check passes. Configures project identity, security baseline, license, compliance declaration, and Spec Kit."
+description: "In-container project setup. Run this from Copilot Chat after the environment check passes. Configures project identity, security baseline, license, and compliance declaration."
 tools: ['read', 'edit', 'search', 'terminal']
 ---
 
@@ -87,7 +87,7 @@ Using the project information from Step 3, rewrite `README.md` so it reads as **
 4. **Getting Started** — keep Dev Container prerequisites and the build/test/run commands. Write them as project onboarding steps, not template instructions.
 5. **Architecture** — if the current README has an Architecture section, preserve it as project documentation. Reframe any "This template is designed for..." language to "This project follows..."
 6. **Key Conventions** — if present, keep as project coding standards
-7. **Development** — build, test, and run commands. Include a short Spec Kit workflow summary that points to the generated plan and the preferred implementation workflow.
+7. **Development** — build, test, and run commands.
 8. **License** — `See [LICENSE](LICENSE).`
 
 ### What to remove
@@ -169,43 +169,12 @@ If this is a fresh clone from "Use this template":
 
 Verify the core toolchain that the template expects:
 - Confirm the container runtime setup is available if you opted in to container-in-container support
-- Confirm the `specify` CLI is available (`specify --version`)
 
-> **Note:** If the CLI is missing, re-run the post-create script:
-> ```bash
-> bash .devcontainer/post-create.sh
-> ```
-
-## Step 10 — Initialise Spec Kit
-
-Spec Kit provides the spec-driven development workflow for this project. Initialise it in the current directory:
-
-```bash
-specify init --here --ai copilot
-```
-
-Verify initialisation by confirming the `.specify/` directory was created and that the following slash commands are available in Copilot Chat:
-- `/speckit.specify` — define specifications
-- `/speckit.plan` — generate implementation plans
-- `/speckit.tasks` — break down into tasks
-
-> **Note:** If `specify` is not available, the post-create script may not have completed. Re-run it:
-> ```bash
-> bash .devcontainer/post-create.sh
-> ```
-> If `uv` is also missing, install it manually:
-> ```bash
-> python3 -m pip install --user uv
-> export PATH="$HOME/.local/bin:$PATH"
-> ```
-
-## Step 11 — Summary and Next Steps
+## Step 10 — Summary and Next Steps
 
 Provide a summary of what was configured, then suggest:
 
-1. **Define your constitution** — Run `/speckit.constitution` in Copilot Chat with your project's core principles and constraints (reference `.github/copilot-instructions.md` for established standards)
-2. **Specify what to build** — Run `/speckit.specify` to capture your requirements as executable specifications
-3. **Plan and implement** — Use `/speckit.plan` → `/speckit.tasks` → implement the generated plan with your preferred workflow
+1. **Capture requirements** — Run `/requirements-interview` (optional) to explore the idea, then plan the first vertical slice
 
 If compliance was deferred or skipped, include:
 

@@ -12,10 +12,9 @@ Composition workspace for .NET project templates. Composes shared base files + p
 
 ## What's Included in Each Template
 
-- **DevContainer** — .NET 11, Node 26, Python 3.15, GitHub CLI, Azure CLI
+- **DevContainer** — .NET 11, Node 26, GitHub CLI, Azure CLI
 - **MCP Servers** — Microsoft Learn, GitHub
-- **Spec Kit** — Spec-Driven Development (specifications, plans, task decomposition)
-- **Skills** — TUnit testing, project conventions, spec-driven development, security (modular skill tree), code analyzers
+- **Skills** — TUnit testing, project conventions, security (modular skill tree), code analyzers
 - **Prompts** — Environment check, project setup, compliance setup, pre-container setup
 - **Code Quality** — StyleCop Analyzers, Roslyn Analyzers, .editorconfig, nullable reference types
 
