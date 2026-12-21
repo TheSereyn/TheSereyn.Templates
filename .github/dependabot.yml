@@ -1,4 +1,4 @@
-# Version updates for this repository and the template sources in base/ and overlays/.
+# Version updates for this repository and the template sources in layers/.
 # Dependabot reads this file from main only. It opens its pull requests into dev.
 version: 2
 
@@ -21,7 +21,7 @@ updates:
   - package-ecosystem: "docker"
     directories:
       - "/.devcontainer"
-      - "/base/.devcontainer"
+      - "/layers/dotnet/.devcontainer"
     patterns: ["*"]
     multi-ecosystem-group: "dotnet"
     ignore:
@@ -31,7 +31,7 @@ updates:
 
   # global.json
   - package-ecosystem: "dotnet-sdk"
-    directory: "/base"
+    directory: "/layers/dotnet"
     patterns: ["*"]
     multi-ecosystem-group: "dotnet"
     ignore:
@@ -56,8 +56,7 @@ updates:
   - package-ecosystem: "devcontainers"
     directories:
       - "/"
-      - "/base"
-      - "/overlays/*"
+      - "/layers/*"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -69,14 +68,14 @@ updates:
     groups:
       features:
         update-types: ["minor", "patch"]
-      # One pull request per feature, so base and the overlays stay in sync
+      # One pull request per feature, so the layers stay in sync
       features-major:
         group-by: "dependency-name"
         update-types: ["major"]
 
   # .config/dotnet-tools.json
   - package-ecosystem: "nuget"
-    directory: "/base/.devcontainer"
+    directory: "/layers/dotnet/.devcontainer"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -91,7 +90,7 @@ updates:
 
   # package.json
   - package-ecosystem: "npm"
-    directory: "/overlays/blazor/.devcontainer"
+    directory: "/layers/blazor/.devcontainer"
     schedule:
       interval: "weekly"
       day: "monday"

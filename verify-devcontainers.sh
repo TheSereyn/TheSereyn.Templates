@@ -88,8 +88,8 @@ prepare_target() {
     tar -C "$SCRIPT_DIR" --exclude=./.git --exclude=./output -cf - . | tar -C "$dest" -xf -
   else
     local repo
-    repo="$(jq -er --arg overlay "$TARGET" \
-      '.[] | select(.overlay == $overlay) | .repo | split("/") | last' "$SCRIPT_DIR/templates.json")"
+    repo="$(jq -er --arg name "$TARGET" \
+      '.[] | select(.name == $name) | .repo | split("/") | last' "$SCRIPT_DIR/templates.json")"
     # A .git here would come from a local clone of the downstream repository.
     tar -C "$SCRIPT_DIR/output/$repo" --exclude=./.git -cf - . | tar -C "$dest" -xf -
   fi

@@ -1,74 +1,76 @@
 #!/usr/bin/env bash
+# Composes every template and checks the output.
+#
+# Usage:
+#   bash validate.sh               Compose, then check
+#   bash validate.sh --no-compose  Check output/ as it is
+
 # Match the implicit Bash shell used by the GitHub Actions workflow.
 set -e
 
-bash compose.sh
+if [[ "${1:-}" != "--no-compose" ]]; then
+  bash compose.sh
+fi
+
+FAILED=0
+
+# Every merge file needs a target in its own layer or one below it, in every
+# template that uses the layer.
+while IFS=$'\t' read -r name layers; do
+  read -r -a stack <<< "$layers"
+  for i in "${!stack[@]}"; do
+    layer_dir="layers/${stack[$i]}"
+    [ -d "$layer_dir" ] || continue
+    while IFS= read -r -d '' merge; do
+      rel="${merge#"$layer_dir/"}"
+      target="${rel%.merge.json}.json"
+      found=0
+      for ((j = 0; j <= i; j++)); do
+        [ -f "layers/${stack[$j]}/$target" ] && { found=1; break; }
+      done
+      if [ "$found" -eq 0 ]; then
+        echo "::error::$layer_dir/$rel: no $target below it in template $name"
+        FAILED=1
+      fi
+    done < <(find "$layer_dir" -name '*.merge.json' -print0)
+  done
+done < <(jq -r '.[] | [.name, (.layers | join(" "))] | @tsv' templates.json)
 
 # Validate template outputs.
-mapfile -t ENTRIES < <(jq -r '.[] | "\(.overlay):\(.repo | split("/") | last)"' templates.json)
-FAILED=0
+mapfile -t ENTRIES < <(jq -r '.[] | "\(.name):\(.repo | split("/") | last)"' templates.json)
 for entry in "${ENTRIES[@]}"; do
-  IFS=':' read -r overlay repo_name <<< "$entry"
+  IFS=':' read -r name repo_name <<< "$entry"
   DIR="output/$repo_name"
-  echo "--- Validating $repo_name (overlay: $overlay) ---"
+  echo "--- Validating $repo_name (template: $name) ---"
   test -d "$DIR" || { echo "::error::$DIR directory not found"; FAILED=1; continue; }
   test -f "$DIR/README.md" || { echo "::error::$DIR/README.md not found"; FAILED=1; continue; }
-  FILE_COUNT=$(find "$DIR" -type f | wc -l)
+  FILE_COUNT=$(find "$DIR" -type f -not -path "$DIR/.git/*" | wc -l)
   [ "$FILE_COUNT" -ge 5 ] || { echo "::error::Only $FILE_COUNT files found in $DIR (expected >= 5)"; FAILED=1; continue; }
-  for json in $(find "$DIR" -name "*.json" 2>/dev/null); do
-    jq -es 'length == 1' "$json" >/dev/null \
+  # Append and merge files are consumed by compose.sh; one left over is a bug.
+  LEFTOVER=$(find "$DIR" -not -path "$DIR/.git/*" \( -name '*.append.md' -o -name '*.merge.json' \) | sort)
+  if [ -n "$LEFTOVER" ]; then
+    while IFS= read -r file; do
+      echo "::error::$file was not applied by compose.sh"
+    done <<< "$LEFTOVER"
+    FAILED=1
+  fi
+  while IFS= read -r -d '' json; do
+    jq -es 'length == 1' "$json" >/dev/null 2>&1 \
       || { echo "::error::Invalid JSON: $json"; FAILED=1; }
-  done
-  echo "$repo_name: OK ($FILE_COUNT files)"
+  done < <(find "$DIR" -name "*.json" -not -path "$DIR/.git/*" -print0)
+  echo "$repo_name: checked ($FILE_COUNT files)"
 done
 [ "$FAILED" -eq 0 ] || exit 1
 
-# Check devcontainer.json drift between base and overlays.
-BASE="base/.devcontainer/devcontainer.json"
-DRIFTED=0
-for overlay_dir in overlays/*/; do
-  OVERLAY="${overlay_dir}.devcontainer/devcontainer.json"
-  [ -f "$OVERLAY" ] || continue
-  OVERLAY_NAME="$(basename "$overlay_dir")"
-  # Compare structural keys that MUST stay in sync
-  for key in '.build' '.features' '.remoteUser' '.containerUser' '.containerEnv' '.mounts' '.runArgs' '.postCreateCommand'; do
-    BASE_VAL=$(jq -r "$key // empty" "$BASE")
-    OVERLAY_VAL=$(jq -r "$key // empty" "$OVERLAY")
-    if [ "$BASE_VAL" != "$OVERLAY_VAL" ]; then
-      echo "::warning::devcontainer.json drift: $key differs between base and $OVERLAY_NAME overlay"
-      echo "  base:    $BASE_VAL"
-      echo "  overlay: $OVERLAY_VAL"
-      DRIFTED=1
-    fi
-  done
-  # Check that overlay has all base features
-  BASE_FEATURES=$(jq -r '.features | keys[]' "$BASE" | sort)
-  OVERLAY_FEATURES=$(jq -r '.features | keys[]' "$OVERLAY" | sort)
-  MISSING=$(comm -23 <(echo "$BASE_FEATURES") <(echo "$OVERLAY_FEATURES"))
-  if [ -n "$MISSING" ]; then
-    echo "::warning::devcontainer.json drift: $OVERLAY_NAME overlay is missing base features: $MISSING"
-    DRIFTED=1
-  fi
+# A skill in more than one layer is replaced by the higher one in a template
+# that stacks both. That is rarely intended, so warn.
+SKILL_CLASH=0
+for skill in $(find layers/*/.claude/skills -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | sort | uniq -d); do
+  echo "::warning::skill $skill is in more than one layer: $(find layers/*/.claude/skills -mindepth 1 -maxdepth 1 -type d -name "$skill" | paste -sd ' ')"
+  SKILL_CLASH=1
 done
-if [ "$DRIFTED" -eq 1 ]; then
-  echo "::warning::Devcontainer drift detected — review and reconcile overlay files"
-else
-  echo "Devcontainer drift check: OK (all overlays in sync with base)"
+if [ "$SKILL_CLASH" -eq 0 ]; then
+  echo "Layer skills check: OK (each skill is in one layer)"
 fi
 
-# Skills that more than one overlay ships must stay identical.
-SKILL_DRIFT=0
-for skill in $(find overlays/*/.claude/skills -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | sort | uniq -d); do
-  first=""
-  for dir in overlays/*/.claude/skills/"$skill"; do
-    [ -d "$dir" ] || continue
-    if [ -z "$first" ]; then first="$dir"; continue; fi
-    if ! diff -rq "$first" "$dir" >/dev/null; then
-      echo "::warning::skill drift: $dir differs from $first"
-      SKILL_DRIFT=1
-    fi
-  done
-done
-if [ "$SKILL_DRIFT" -eq 0 ]; then
-  echo "Shared overlay skills check: OK"
-fi
+echo "Validation: OK"

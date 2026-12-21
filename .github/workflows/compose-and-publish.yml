@@ -30,7 +30,7 @@ jobs:
           fi
       - id: load-matrix
         run: |
-          matrix=$(jq -c '[.[] | {overlay: .overlay, repo: .repo}]' templates.json)
+          matrix=$(jq -c '[.[] | {name: .name, repo: .repo}]' templates.json)
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
   compose-and-publish:
@@ -39,7 +39,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     concurrency:
-      group: compose-publish-${{ matrix.overlay }}
+      group: compose-publish-${{ matrix.name }}
       cancel-in-progress: false
     strategy:
       fail-fast: false
@@ -62,8 +62,8 @@ jobs:
       - name: Compose template
         env:
           TAG: ${{ github.ref_name }}
-          OVERLAY: ${{ matrix.overlay }}
-        run: bash compose.sh --only "${OVERLAY}"
+          TEMPLATE: ${{ matrix.name }}
+        run: bash compose.sh --only "${TEMPLATE}"
 
       - name: Clone target template repo
         env:

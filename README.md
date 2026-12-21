@@ -1,6 +1,6 @@
 # TheSereyn.Templates
 
-Composition workspace for .NET project templates. Composes shared base files + per-template overlays into GitHub template repositories ready for AI-assisted development.
+Composition workspace for .NET project templates. Composes ordered layers of shared files into GitHub template repositories ready for AI-assisted development.
 
 ## Downstream Templates
 
@@ -22,23 +22,28 @@ Composition workspace for .NET project templates. Composes shared base files + p
 
 ```
 TheSereyn.Templates/
-├── base/           # Shared files for ALL templates
-├── overlays/       # Per-template additions and overrides
+├── layers/         # One folder per layer; each template stacks several
+│   ├── dotnet/     # .NET: shared by every template today
 │   ├── minimalapi/
 │   ├── blazor/
 │   └── cli/
-├── templates.json  # Template list and downstream repos
-├── compose.sh      # Merges base + overlay → output/<template>/
+├── templates.json  # Templates, their layers and downstream repos
+├── compose.sh      # Applies each template's layers → output/<template>/
 ├── validate.sh     # Composes and checks every template
+├── tests/          # Tests for compose.sh and validate.sh
+├── scripts/        # compare-output.sh: output changes against another ref
 ├── verify-devcontainers.sh  # Builds and checks the dev containers
 └── output/         # .gitignored — composed template repos (build artifacts)
 ```
 
-### Overlay Semantics
+### Layer Rules
 
-- **Same path as base** — file **replaces** the base version
+Each template lists its layers in `templates.json`, applied left to right:
+
 - **New path** — file is **added**
-- **`*.append.md`** — content is **appended** to the matching base file (for example `overlays/cli/AGENTS.append.md`)
+- **Same path as a lower layer** — file **replaces** the lower version
+- **`NAME.append.md`** — content is **appended** to `NAME.md`, stacking across layers (for example `layers/cli/AGENTS.append.md`)
+- **`NAME.merge.json`** — **deep-merged** into `NAME.json` with jq (for example `layers/blazor/.devcontainer/devcontainer.merge.json`)
 
 ## Branching and Publishing
 

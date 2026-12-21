@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # post-create-shared.sh — Common dev container setup logic
-# Sourced by post-create.sh in both base and overlay templates.
+# Sourced by post-create.sh in every template.
 # Idempotent: safe to re-run on container rebuild.
 set -euo pipefail
 

@@ -23,6 +23,7 @@ The templates now target Claude Code instead of Squad and GitHub Copilot. This i
 - `.github/dependabot.yml.template` in every template — rename it to `dependabot.yml` in a new project to turn on weekly updates
 
 ### Changed
+- **Templates are composed from ordered layers** — `base/` and `overlays/` became `layers/<name>/`, and each template lists its layers in `templates.json`. Appends now stack from layer to layer, and a new `NAME.merge.json` rule deep-merges JSON, which replaces Blazor's full copy of `devcontainer.json`. `validate.sh` fails on unapplied append or merge files and on merge files with no target, `tests/compose.test.sh` tests the rules, and `scripts/compare-output.sh` lists the output changes against another ref
 - **Workspace dev container moved to .NET 11** — `11.0-resolute` (Ubuntu 26.04) pinned by digest in a Dockerfile, with Node 26 LTS on the `node:2` feature
 - **Templates moved to .NET 11** — `net11.0`, SDK 11.0.101 or later, and the same digest-pinned `11.0-resolute` (Ubuntu 26.04) image as the workspace, with Node 26 LTS and Python 3.15
 - **The .NET SDK is copied from the official `dotnet/sdk` image** into the workspace and template dev containers, so security releases do not wait for the dev container image

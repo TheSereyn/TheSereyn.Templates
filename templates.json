@@ -1,14 +1,17 @@
 [
   {
-    "overlay": "minimalapi",
-    "repo": "TheSereyn/TheSereyn.Templates.MinimalApi"
+    "name": "minimalapi",
+    "repo": "TheSereyn/TheSereyn.Templates.MinimalApi",
+    "layers": ["dotnet", "minimalapi"]
   },
   {
-    "overlay": "blazor",
-    "repo": "TheSereyn/TheSereyn.Templates.Blazor"
+    "name": "blazor",
+    "repo": "TheSereyn/TheSereyn.Templates.Blazor",
+    "layers": ["dotnet", "blazor"]
   },
   {
-    "overlay": "cli",
-    "repo": "TheSereyn/TheSereyn.Templates.CLI"
+    "name": "cli",
+    "repo": "TheSereyn/TheSereyn.Templates.CLI",
+    "layers": ["dotnet", "cli"]
   }
 ]
