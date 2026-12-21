@@ -28,6 +28,7 @@ The templates now target Claude Code instead of Squad and GitHub Copilot. This i
 - **A `universal` layer under every template** holds the language-neutral `AGENTS.md`, a small `mcr.microsoft.com/devcontainers/base:noble` dev container, the compliance and `security-register` skills, the setup hook and the shared Claude Code settings. The .NET layer appends its own `AGENTS.md` section, replaces the Dockerfile and merges its features, extensions, ports and permissions
 - **`CODING_STANDARDS.md`** in every template holds the code-quality rules: language-neutral principles that choose patterns on a sliding scale, then a section from each layer (.NET, Web API, Blazor, CLI). `AGENTS.md` is shorter and links to it
 - **Dev container setup runs in steps:** `post-create.sh` runs the shared setup, then each layer's script in `.devcontainer/post-create.d/` in name order. `post-create-shared.sh` is gone
+- **Matt Pocock's skills are the shared workflow.** Every template enables `mattpocock-skills@claude-plugins-official` in `.claude/settings.json`, and `post-create.sh` installs each enabled plugin at project scope. The official marketplace pins mattpocock/skills at `49dd158` (v1.3.1), and updates arrive when Anthropic moves that pin. `docs/agents/issue-tracker.md`, `domain.md` and `triage-labels.md` come pre-filled for GitHub, and `AGENTS.md` carries the matching `## Agent skills` block. `GLOSSARY.md` and `docs/adr/` are created on first use. How we work is now grill-with-docs, to-spec, to-tickets, implement, pr and retro. `/setup` creates the triage and `wayfinder:*` labels, and `release-gate` runs `mattpocock-skills:code-review` from the last release tag
 - **Workspace dev container moved to .NET 11** — `11.0-resolute` (Ubuntu 26.04) pinned by digest in a Dockerfile, with Node 26 LTS on the `node:2` feature
 - **Templates moved to .NET 11** — `net11.0`, SDK 11.0.101 or later, and the same digest-pinned `11.0-resolute` (Ubuntu 26.04) image as the workspace, with Node 26 LTS and Python 3.15
 - **The .NET SDK is copied from the official `dotnet/sdk` image** into the workspace and template dev containers, so security releases do not wait for the dev container image
@@ -42,6 +43,7 @@ The templates now target Claude Code instead of Squad and GitHub Copilot. This i
 - `validate.sh` checks JSON with `jq` instead of Python, so it also passes inside the workspace dev container, whose Python has no `json` module
 
 ### Removed
+- `requirements-gathering`, `slice-planning` and `tdd` skills — replaced by the plugin's `grill-with-docs`, `to-spec`, `to-tickets` and `tdd`
 - `--userns=keep-id` from the workspace dev container — Docker rejects it, and the Dev Container CLI adds it on Podman
 
 ## [0.5.0] - 2026-04-14

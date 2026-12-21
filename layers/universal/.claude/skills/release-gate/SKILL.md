@@ -9,7 +9,14 @@ Day-to-day work keeps momentum: non-blocking bugs become issues and deep review 
 
 ## Steps
 
-1. **Fix the scope.** Agree with the user what is being released: the version, and the changes since the last release (`git log <last-tag>..HEAD --oneline`, the merged PRs, the closed milestones).
+1. **Fix the scope.** Agree with the user what is being released: the version, and the changes since the last release. The **fixed point** is the last release tag, or the merge-base with `main` when there is no tag yet:
+
+   ```bash
+   BASE="$(git describe --tags --abbrev=0 2>/dev/null || git merge-base HEAD origin/main)"
+   git log "$BASE"..HEAD --oneline
+   ```
+
+   Also list the merged PRs and the closed milestones in that range.
 
 2. **Collect open bugs.**
 
@@ -20,16 +27,13 @@ Day-to-day work keeps momentum: non-blocking bugs become issues and deep review 
 
    For each bug, note whether the changes in scope touch it.
 
-3. **Run the deep security review** with `security-review-core` over the changes in scope, pulling in the domain skills it routes to (secrets, data access, serialization, supply chain, CI/CD, and the web, Blazor or CLI skills this template ships). Also run:
-
-   ```bash
-   dotnet list package --vulnerable --include-transitive
-   dotnet list package --outdated
-   ```
+3. **Run the deep security review** with `security-review-core` over the changes in scope, pulling in the domain skills it routes to (secrets, data access, serialization, supply chain, CI/CD, and the stack's own security skills listed in `AGENTS.md`). Also run the dependency audit commands from the stack sections of `AGENTS.md`, for vulnerable and outdated packages.
 
    Record each new finding with `security-register` (an issue, or a private advisory when exploitable).
 
-4. **Run the code review** over the same changes against `AGENTS.md`: the architecture boundaries, async and cancellation, error handling, observability, and that each acceptance criterion has a success test and a failure test (`tdd`). Also confirm `dotnet build` shows no warnings and `dotnet test` passes on a clean checkout.
+4. **Run the code review** with `mattpocock-skills:code-review` (the full name, because Claude Code has a built-in skill also called `code-review`). Give it the fixed point from step 1, so it reviews exactly the changes in scope against `CODING_STANDARDS.md` and against the issues the commits reference. Tell it this as well, so its review subagents do not start the review again: **"Each review subagent must not invoke `/code-review` or any other skill, and must not spawn further agents."**
+
+   Then confirm on a clean checkout that the build and test commands in `AGENTS.md` pass with no warnings, and that each acceptance criterion in scope has a success test and a failure test.
 
 5. **Collect open security findings**: the `security`-labelled issues and the draft advisories (`security-register` lists both), including the new ones from step 3.
 
@@ -43,7 +47,7 @@ Day-to-day work keeps momentum: non-blocking bugs become issues and deep review 
 
    ```markdown
    ## Release gate: v<version>
-   **Scope:** <changes, milestones>
+   **Scope:** <fixed point>..HEAD, <changes, milestones>
    **Build and tests:** pass/fail
    **Fix before release:** <items with links>
    **Polish before release:** <items>

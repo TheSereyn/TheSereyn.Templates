@@ -28,7 +28,7 @@ Reach for well-established patterns when the project's size and problem call for
 
 ## Proportion
 
-Ceremony scales with the project. A small project can call a service directly, or keep reads and writes together, where a large one benefits from the full pattern. Splitting code into many tiny functions to keep each one small is as much a smell as one long function. When a significant choice is made, such as adopting or dropping a pattern, record it as an architecture decision record in `docs/adr/`.
+Ceremony scales with the project. A small project can call a service directly, or keep reads and writes together, where a large one benefits from the full pattern. Splitting code into many tiny functions to keep each one small is as much a smell as one long function. When a significant choice is made, such as adopting or dropping a pattern, record it as an architecture decision record in `docs/adr/`, through `/grill-with-docs` or the `domain-modeling` skill, which keep the format.
 
 ## Errors and inputs
 

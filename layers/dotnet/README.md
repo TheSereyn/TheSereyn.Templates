@@ -38,7 +38,8 @@ The dev container is a complete .NET environment without Claude Code. To set the
 |-----------|-------------|
 | **Dev Container** | .NET 11, Node 26, Claude Code, GitHub CLI, Azure CLI |
 | **Agent instructions** | `AGENTS.md`: vertical slices, TDD, SOLID, loose Clean Architecture, code quality, security and ask-first rules |
-| **Skills** (`.claude/skills/`) | `/setup`, requirements gathering, slice planning, TDD, TUnit, code analyzers, release gate, security review (modular), compliance (GDPR, HIPAA, ISO 27001, PCI DSS, SOC 2) |
+| **Workflow** | [Matt Pocock's skills](https://github.com/mattpocock/skills) plugin, installed by the dev container: grill-with-docs, to-spec, to-tickets, implement, TDD, code review |
+| **Skills** (`.claude/skills/`) | `/setup`, TUnit, code analyzers, release gate, security review (modular), compliance (GDPR, HIPAA, ISO 27001, PCI DSS, SOC 2) |
 | **MCP Servers** (`.mcp.json`) | Microsoft Learn, NuGet |
 | **Code Quality** | Roslyn analyzers (`latest-all`), `.editorconfig` style and naming rules, nullable reference types, warnings as errors |
 | **Testing** | TUnit on Microsoft Testing Platform |
@@ -53,7 +54,7 @@ dotnet build    # warnings are errors
 dotnet test     # TUnit on Microsoft Testing Platform
 ```
 
-Work in vertical slices: describe the feature to Claude Code, or run the `requirements-gathering` and `slice-planning` skills to plan it, then build it test-first. See `AGENTS.md`.
+Work in vertical slices: shape the idea with `/grill-with-docs`, turn it into a spec and tickets with `/to-spec` and `/to-tickets`, then build each ticket test-first with `/implement`. See How we work in `AGENTS.md`.
 
 ## License
 

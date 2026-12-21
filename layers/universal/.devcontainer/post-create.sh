@@ -29,6 +29,22 @@ else
   echo "  .bashrc: managed block already present, skipping"
 fi
 
+# ── Claude Code plugins ───────────────────────────────────────────────
+# enabledPlugins in .claude/settings.json turns a plugin on but never downloads
+# it, so install each one at project scope. This works before sign-in. A failed
+# install does not stop the container: the message says how to retry.
+echo "--> Installing Claude Code plugins"
+WORKSPACE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+mapfile -t PLUGINS < <(jq -r '.enabledPlugins // {} | to_entries[] | select(.value == true) | .key' "$WORKSPACE_DIR/.claude/settings.json")
+for plugin in "${PLUGINS[@]}"; do
+  # HTTPS, so cloning the marketplace needs no GitHub SSH key
+  if (cd "$WORKSPACE_DIR" && CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1 claude plugin install "$plugin" --scope project); then
+    echo "  $plugin: installed"
+  else
+    echo "  WARNING: $plugin did not install. Retry with: claude plugin install $plugin --scope project"
+  fi
+done
+
 # ── Steps from the template's layers ──────────────────────────────────
 for step in "$SCRIPT_DIR"/post-create.d/*.sh; do
   [[ -e "$step" ]] || continue

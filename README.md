@@ -15,7 +15,8 @@ Composition workspace for .NET project templates. Composes ordered layers of sha
 - **DevContainer** — .NET 11, Node 26, Claude Code, GitHub CLI, Azure CLI
 - **MCP Servers** — Microsoft Learn, NuGet (`.mcp.json`)
 - **Agent instructions** — `AGENTS.md`, with a per-template section
-- **Claude Code skills** (`.claude/skills/`) — `/setup`, requirements gathering, slice planning, TDD, TUnit testing, code analyzers, a release gate, security review and compliance, and per-template skills (HTTP API, Blazor, CSS, CLI)
+- **Claude Code skills** (`.claude/skills/`) — `/setup`, TUnit testing, code analyzers, a release gate, security review and compliance, and per-template skills (HTTP API, Blazor, CSS, CLI)
+- **Workflow** — [Matt Pocock's skills](https://github.com/mattpocock/skills) plugin (`mattpocock-skills` from Anthropic's official marketplace), installed at project scope by the dev container, with pre-filled `docs/agents/` files
 - **Code Quality** — Roslyn Analyzers, .editorconfig, nullable reference types
 
 ## Workspace Structure

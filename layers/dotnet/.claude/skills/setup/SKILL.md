@@ -1,6 +1,6 @@
 ---
 name: setup
-description: "First-run setup for a project created from this template: names it, chooses a licence, rewrites the README, turns on Dependabot, records the stack and compliance frameworks, checks the environment and offers to plan the first slice."
+description: "First-run setup for a project created from this template: names it, chooses a licence, rewrites the README, turns on Dependabot, records the stack and compliance frameworks, creates the workflow labels, checks the environment and explains how to plan the first slice."
 disable-model-invocation: true
 ---
 
@@ -16,7 +16,7 @@ Find the template's placeholder tokens (`{{PROJECT_NAME}}`, `{{NAMESPACE}}`, `{{
 grep -rlE '\{\{(PROJECT_NAME|NAMESPACE|DESCRIPTION|YEAR|AUTHOR)\}\}' . --exclude-dir=.git --exclude-dir=setup
 ```
 
-If none remain, setup has already run: say so, and offer to re-run only step 5 (stack and compliance) or step 7 (environment check). Otherwise run `git status` and, if there are uncommitted changes, ask whether to continue.
+If none remain, setup has already run: say so, and offer to re-run only step 5 (stack and compliance), step 7 (labels) or step 8 (environment check). Otherwise run `git status` and, if there are uncommitted changes, ask whether to continue.
 
 Done when you have the list of files to change and a clean or user-approved working tree.
 
@@ -72,7 +72,22 @@ git mv .github/dependabot.yml.template .github/dependabot.yml
 
 Done when `.github/dependabot.yml` exists and the template file is gone.
 
-## 7. Check the environment
+## 7. Create the issue labels
+
+The workflow skills apply labels that a new repository does not have. Once `gh auth status` shows a sign-in, create any that are missing (`gh label create` fails on one that exists, so `--force` keeps this idempotent and only updates its colour and description):
+
+```bash
+for label in needs-triage needs-info ready-for-agent ready-for-human wontfix \
+             wayfinder:map wayfinder:research wayfinder:prototype wayfinder:grilling wayfinder:task; do
+  gh label create "$label" --force
+done
+```
+
+If the GitHub CLI is not signed in or the repository has no GitHub remote yet, skip this step and list it in step 8's table with the fix: sign in, then run the loop above.
+
+Done when `gh label list` shows all ten labels, or the step is reported as skipped.
+
+## 8. Check the environment
 
 Run each check and report it as a table (check, result, fix):
 
@@ -83,13 +98,14 @@ Run each check and report it as a table (check, result, fix):
 | GitHub CLI | `gh auth status` | Signed in; otherwise the fix is `gh auth login` |
 | Claude Code sign-in | `echo "$CLAUDE_CONFIG_DIR"` | It prints `/home/vscode/.claude`, the volume that keeps the sign-in across rebuilds |
 | MCP servers | `claude mcp list` | `microsoft-learn` and `nuget` are connected; if pending, the fix is to approve them with `/mcp` |
+| Plugins | `claude plugin list` | `mattpocock-skills` is installed and enabled; otherwise the fix is `claude plugin install mattpocock-skills@claude-plugins-official --scope project` |
 
 Done when every check has a result. A failing check is reported with its fix; it does not stop setup.
 
-## 8. Commit
+## 9. Commit
 
 Show `git status`, then offer to commit everything as `chore: set up the project from the template`. Commit only if the user agrees; never push.
 
-## 9. Plan the first slice
+## 10. Plan the first slice
 
-Offer to plan the first piece of work: the `requirements-gathering` interview if the idea is still vague, then `slice-planning` to turn it into a first slice on GitHub. If the user declines, finish with a summary of what setup changed and the results of step 7.
+Tell the user how to plan the first piece of work: run `/grill-with-docs` to shape the idea, then `/to-spec` and `/to-tickets` to put a first slice on GitHub, then `/implement` for each ticket (see How we work in `AGENTS.md`). These are user-run commands, so do not start them yourself. Finish with a summary of what setup changed and the results of step 8.

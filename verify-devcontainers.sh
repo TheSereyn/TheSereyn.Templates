@@ -13,7 +13,8 @@ set -euo pipefail
 #
 # These fail the run: container build or post-create, SDK version, tool versions
 # that differ from the manifests in .devcontainer/, a missing Claude Code CLI,
-# throwaway `dotnet new` + build, vulnerable packages, and validate.sh in the workspace.
+# throwaway `dotnet new` + build, vulnerable packages, plugins from enabledPlugins
+# that post-create.sh did not install, and validate.sh in the workspace.
 # These only warn: outdated packages, `dotnet sdk check`.
 #
 # Usage:
@@ -170,6 +171,19 @@ check_claude() {
   echo "Claude Code: $version"
 }
 
+# post-create.sh must have installed every plugin in enabledPlugins.
+check_plugins() {
+  local settings="$WORK_DIR/$TARGET/.claude/settings.json" list plugin
+  if ! list="$(in_container 'claude plugin list')"; then
+    fail "claude plugin list does not run"
+    return
+  fi
+  echo "$list"
+  while IFS= read -r plugin; do
+    grep -qF "${plugin%@*}" <<< "$list" || fail "plugin $plugin is not installed"
+  done < <(jq -r '.enabledPlugins // {} | to_entries[] | select(.value == true) | .key' "$settings")
+}
+
 check_sdk_updates() {
   local report
   if ! report="$(in_container 'dotnet sdk check')"; then
@@ -239,6 +253,7 @@ verify_target() {
   # The workspace container has no tool manifests.
   [[ "$TARGET" == "workspace" ]] || check_tools
   check_claude
+  [[ "$TARGET" == "workspace" ]] || check_plugins
   case "$TARGET" in
     workspace) in_container 'bash validate.sh' || fail "validate.sh fails in the container" ;;
     minimalapi) check_project webapi; check_project console ;;
