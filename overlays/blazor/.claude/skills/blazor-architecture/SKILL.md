@@ -1,40 +1,22 @@
 ---
 name: "blazor-architecture"
-description: "Blazor hosting model guidance, multi-frontend patterns, RCL strategy, performance, component lifecycle, state management, and DI lifetime rules for Blazor projects"
+description: "Blazor architecture on .NET 11: render modes per feature, multi-frontend and RCL structure, performance, component lifecycle, state, DI lifetimes and current platform features. Use when adding a Blazor page or component, choosing a render mode, or reviewing Blazor structure."
 ---
 
 # Blazor Architecture
 
-## Hosting Model Guidance
+## Render Modes
 
-Choose the hosting model **per feature** based on requirements. This is an ask-first trigger — do not assume without confirming.
+A Blazor Web App picks a render mode per page or component. Choose it **per feature** from the requirements; it is an ask-first decision.
 
-### Server
+| Mode | Use when | Trade-offs | `Scoped` lifetime |
+|------|----------|------------|-------------------|
+| **Static SSR** (no interactivity) | Content pages, forms that post back, SEO | No event handlers after render; .NET 11 adds client-side validation for `DataAnnotationsValidator` forms | Per request |
+| **InteractiveServer** | Server-only data or logic, thin clients, internal apps | Needs a live SignalR circuit; server memory per user; latency-sensitive | Per circuit |
+| **InteractiveWebAssembly** | Offline use, reduced server load, CDN hosting | Larger first download; everything in the client is public | Per app instance |
+| **InteractiveAuto** | Fast first load and client-side execution after it | Components must behave the same under both runtimes; both hosts to configure | Server rules first, then WebAssembly |
 
-- **Use when:** Real-time updates needed (SignalR), server-only data/logic, thin-client environments, rapid prototyping
-- **Advantages:** Full access to server resources, smaller download size, works on thin clients
-- **Trade-offs:** Requires persistent connection, higher server load per user, latency-sensitive to network quality
-- **DI lifetime:** `Scoped` = per-circuit (per user session)
-
-### WebAssembly (WASM)
-
-- **Use when:** Offline capability needed, zero-trust client requirements, reduced server load, CDN-friendly deployment
-- **Advantages:** Runs entirely in browser, works offline, scalable (no server per-user cost)
-- **Trade-offs:** Larger initial download, limited to browser sandbox, no direct server resource access
-- **DI lifetime:** `Scoped` = per-application instance
-
-### Hybrid
-
-- **Use when:** Different features have different requirements, progressive enhancement needed
-- **Advantages:** Best of both worlds per feature
-- **Trade-offs:** More complex hosting configuration, must manage both models
-
-### InteractiveAuto (.NET 8+)
-
-- **Use when:** Fast initial load is needed AND offline/reduced-server capability is desired after first visit
-- **Advantages:** Starts with Blazor Server for fast initial load, then transparently switches to Blazor WebAssembly once the WASM runtime is downloaded. Subsequent visits use WASM from the browser cache. Provides the best of both modes.
-- **Trade-offs:** Requires that both Server and WASM are supported by the component. Not all components work identically in both modes — be aware of dependency injection differences between Server (per-circuit scoped) and WASM (per-session singleton-like). Both hosting infrastructures must be configured and maintained.
-- **DI lifetime:** Varies by active mode — Server DI rules apply during initial Server-rendered phase, WASM DI rules apply after handoff. Design components to be agnostic to the active mode where possible.
+Prefer static SSR and add interactivity only where a feature needs it. Set the mode on the component that needs it (`@rendermode InteractiveServer`) rather than globally, unless the whole app is interactive.
 
 ## Multi-Frontend Patterns
 
@@ -51,7 +33,7 @@ Each frontend:
 - Has its own Blazor project
 - References only Shared contracts/DTOs
 - Authenticates independently (different scopes/roles)
-- WASM clients call the API over HTTP; Server apps can call the Application layer directly
+- WebAssembly clients call the API over HTTP; Server apps can call application services directly
 
 ## RCL Strategy (Razor Class Libraries)
 
@@ -67,7 +49,7 @@ src/
 ### RCL Rules
 
 - Components in RCLs should be presentation-only (no service injection for business logic)
-- RCLs reference only Shared contracts — never domain or infrastructure
+- RCLs reference only shared contracts, never core business or infrastructure types
 - Use `[Parameter]` for data and `[EventCallback]` for actions
 - Keep JS interop in the RCL if the component requires it (encapsulate, don't leak)
 
@@ -139,33 +121,26 @@ Key lifecycle methods in order:
 ## Sharing Types Between API and Client
 
 - **Share:** DTOs, request/response records, enums, constants (via Shared/Contracts project)
-- **Never share:** Domain entities, value objects, repository interfaces, infrastructure types
+- **Never share:** core business types, repository interfaces, infrastructure types
 - WASM clients are untrusted — all validation must be repeated server-side
 
-## CSS Architecture
+## Current Platform Features (.NET 10 and 11)
 
-All CSS for Blazor projects follows the [CSS Design System Skill](../css-design-system/SKILL.md). The architecture uses Design Tokens + CUBE CSS + Blazor CSS Isolation.
+Reach for these before writing your own:
 
-### Key Rules
+- **Persistent component state:** `[PersistentState]` on a public property carries prerendered state into the interactive render, so data is not fetched twice. Under WebAssembly and Auto the persisted state is visible in the page: keep secrets and personal data out of it.
+- **Forms:** `DataAnnotationsValidator` runs async rules (`AsyncValidationAttribute`, `IAsyncValidatableObject`) in every render mode, and validates in the browser on static SSR forms (.NET 11).
+- **`CacheView`** caches the rendered output of an expensive, mostly static subtree during static SSR (.NET 11).
+- **`Virtualize<T>`** handles variable item heights and can open at or scroll to an item (`InitialItemIndex`, `ScrollToItemAsync`) (.NET 11).
+- **WebAssembly:** `IHostedService` background services and environment variables through `IConfiguration` (.NET 11). Standalone WebAssembly apps are served by `Microsoft.AspNetCore.Components.Gateway`.
+- **Server:** circuits pick up a refreshed `ClaimsPrincipal` without reconnecting, and `ConfigureConnection` sets the SignalR connection options (.NET 11).
+- **Analyzer BL0010:** call `InvokeVoidAsync` for JavaScript functions that return nothing.
 
-- Every Razor component must have a `.razor.css` file with scoped styles.
-- Scoped styles reference global tokens via `var(--token-name)` — never hardcode values.
-- Global styles live in `wwwroot/css/`, structured with `@layer` — no component CSS in global files.
-- Use `oklch()` for colours, logical properties for layout, container queries for responsive components.
+Check the details for the version in use in [What's new in ASP.NET Core](https://learn.microsoft.com/aspnet/core/release-notes/aspnetcore-11).
 
-### Global CSS File Structure
+## Styling
 
-```
-wwwroot/
-└── css/
-    ├── app.css              ← @layer declaration + @import statements
-    ├── _tokens.css          ← Design tokens (custom properties on :root)
-    ├── _base.css            ← Base element styles (reset, typography)
-    ├── _compositions.css    ← Layout primitives (stack, cluster, sidebar, grid)
-    └── _utilities.css       ← Utility classes (visually-hidden, flow, text-center)
-```
-
-See the [CSS Design System Skill](../css-design-system/SKILL.md) for full guidance on tokens, CUBE CSS methodology, dark theme, accessibility, and code review checklists.
+Styles follow the `css-design-system` skill: design tokens, CUBE CSS and a `.razor.css` file per component.
 
 ## References
 
@@ -173,4 +148,3 @@ See the [CSS Design System Skill](../css-design-system/SKILL.md) for full guidan
 - [Blazor Performance](https://learn.microsoft.com/aspnet/core/blazor/performance)
 - [Blazor Lifecycle](https://learn.microsoft.com/aspnet/core/blazor/components/lifecycle)
 - [Razor Class Libraries](https://learn.microsoft.com/aspnet/core/razor-pages/ui-class)
-- [CSS Design System Skill](../css-design-system/SKILL.md)

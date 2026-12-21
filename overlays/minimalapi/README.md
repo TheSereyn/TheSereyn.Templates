@@ -33,7 +33,7 @@ Back-end only template for .NET projects with Minimal APIs, Worker Services, and
 |-----------|-------------|
 | **Dev Container** | .NET 11, Node 26, Claude Code, GitHub CLI, Azure CLI |
 | **MCP Servers** | Microsoft Learn, NuGet (`.mcp.json`) |
-| **Skills** | TUnit testing, project conventions, security (modular skill tree), RFC compliance, code analyzers |
+| **Skills** | TUnit testing, security (modular skill tree), HTTP API, code analyzers |
 | **Code Quality** | Roslyn Analyzers, .editorconfig, nullable reference types |
 
 ### Development Workflow
@@ -77,7 +77,7 @@ dotnet run --project src/YourProject.Api/
 - **Pagination:** Cursor-based for all list endpoints
 - **Observability:** OpenTelemetry (traces, metrics, logs)
 
-See the `project-conventions` and `tunit-testing` skills for detailed guidance.
+See the `http-api` and `tunit-testing` skills for detailed guidance.
 
 ## Dependencies
 

@@ -33,7 +33,7 @@ Command-line application template for .NET projects with System.CommandLine and 
 |-----------|-------------|
 | **Dev Container** | .NET 11, Node 26, Claude Code, GitHub CLI, Azure CLI |
 | **MCP Servers** | Microsoft Learn, NuGet (`.mcp.json`) |
-| **Skills** | TUnit testing, CLI development, project conventions, security (modular skill tree), code analyzers |
+| **Skills** | TUnit testing, CLI development, security (modular skill tree), code analyzers |
 | **Code Quality** | Roslyn Analyzers, .editorconfig, nullable reference types |
 
 ### Development Workflow
@@ -79,7 +79,7 @@ dotnet run -- <command> [options]
 - **Testing:** TUnit on Microsoft Testing Platform (NOT xUnit/NUnit)
 - **Observability:** OpenTelemetry (traces, metrics, logs)
 
-See the `cli-development` and `project-conventions` skills for detailed guidance.
+See the `cli-development` and `tunit-testing` skills for detailed guidance.
 
 ## Dependencies
 

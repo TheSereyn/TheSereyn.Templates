@@ -85,6 +85,6 @@ Stop and ask before coding when any of these is unclear or about to change:
 Skills live in `.claude/skills/`. Reach for them by name:
 
 - **Planning:** `requirements-gathering` (discovery interview for a vague idea).
-- **Building:** `tunit-testing`, `code-analyzers`, `project-conventions`.
+- **Building:** `tunit-testing`, `code-analyzers`.
 - **Security** (entry point `security-review-core`): `security-sources`, `owasp-secure-code-review`, `csharp-codeql-cwe`, `secrets-and-configuration`, `data-access-and-validation`, `serialization-file-upload-and-deserialization`, `supply-chain-and-dependencies`, `ci-cd-ssdf-security`, `security-register`.
 - **Compliance** (only for frameworks the project has adopted): `compliance-gdpr`, `compliance-hipaa`, `compliance-iso27001`, `compliance-pcidss`, `compliance-soc2`.

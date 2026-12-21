@@ -33,7 +33,7 @@ Full-stack template for .NET projects with Minimal APIs, Blazor UI, Worker Servi
 |-----------|-------------|
 | **Dev Container** | .NET 11, Node 26, Claude Code, GitHub CLI, Azure CLI |
 | **MCP Servers** | Microsoft Learn, NuGet (`.mcp.json`) |
-| **Skills** | TUnit testing, project conventions, Blazor architecture, CSS design system, security (modular skill tree), RFC compliance, code analyzers |
+| **Skills** | TUnit testing, Blazor architecture, CSS design system, security (modular skill tree), HTTP API, code analyzers |
 | **Code Quality** | Roslyn Analyzers, .editorconfig, nullable reference types |
 | **Browser Automation** | [Playwright CLI](https://playwright.dev/docs/getting-started-cli) — agent-driven browser testing and automation |
 
@@ -97,7 +97,7 @@ dotnet run --project src/YourProject.Web/
 - **Blazor:** Hosting model per feature, RCL for reusable components, minimal JS interop
 - **CSS:** Design Tokens + CUBE CSS + Blazor CSS Isolation
 
-See the `project-conventions`, `tunit-testing`, `blazor-architecture`, and `css-design-system` skills for detailed guidance.
+See the `http-api`, `tunit-testing`, `blazor-architecture`, and `css-design-system` skills for detailed guidance.
 
 ## Dependencies
 

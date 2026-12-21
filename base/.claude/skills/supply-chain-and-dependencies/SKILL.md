@@ -10,7 +10,7 @@ source: "manual — authored from canonical references"
 
 Every NuGet package you reference is code you trust to run in your process. A single compromised or abandoned dependency — direct or transitive — can introduce vulnerabilities, data exfiltration, or build-time attacks. This skill covers dependency review triggers, package provenance, typosquatting detection, lockfile enforcement, transitive dependency risk, and CI-level supply chain controls for .NET projects.
 
-AI-assisted coding tools (Copilot, ChatGPT) may suggest NuGet references derived from training data — packages that are outdated, renamed, or that never existed. Every `<PackageReference>` must be explicitly verified as intentional and legitimate.
+AI coding assistants may suggest NuGet references derived from training data — packages that are outdated, renamed, or that never existed. Every `<PackageReference>` must be explicitly verified as intentional and legitimate.
 
 ## Best used for
 
@@ -138,7 +138,7 @@ This forces NuGet to resolve at least the pinned version, overriding the lower t
 
 ### AI-generated code considerations
 
-Copilot and other AI tools may generate code that:
+AI coding assistants may generate code that:
 
 - References packages that do not exist on nuget.org (hallucinated package names).
 - Uses outdated package versions with known CVEs.
