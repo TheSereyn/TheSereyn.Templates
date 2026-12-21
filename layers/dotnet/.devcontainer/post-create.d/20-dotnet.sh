@@ -7,7 +7,6 @@ DEVCONTAINER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 NUGET_MCP_VERSION="$(jq -er '.tools["nuget.mcp.server"].version' "$DEVCONTAINER_DIR/.config/dotnet-tools.json")"
 
 dotnet --info
-az --version
 
 echo "  Installing NuGet MCP server (pinned v${NUGET_MCP_VERSION})"
 # Installs the tool when it is missing, and otherwise moves it to the pinned version

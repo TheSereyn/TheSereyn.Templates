@@ -48,6 +48,8 @@ The templates now target Claude Code instead of Squad and GitHub Copilot. This i
 - `validate.sh` checks JSON with `jq` instead of Python, so it also passes inside the workspace dev container, whose Python has no `json` module
 
 ### Removed
+- **The Azure CLI feature and the Azure MCP Server extension** from the .NET dev containers. Add them per project when needed
+- **The Playwright VS Code extension** from the Blazor dev container. Browser checks use the Playwright CLI and its Claude Code skill
 - `requirements-gathering`, `slice-planning` and `tdd` skills — replaced by the plugin's `grill-with-docs`, `to-spec`, `to-tickets` and `tdd`
 - `--userns=keep-id` from the workspace dev container — Docker rejects it, and the Dev Container CLI adds it on Podman
 

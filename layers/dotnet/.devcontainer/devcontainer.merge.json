@@ -1,12 +1,8 @@
 {
-  "features": {
-    "ghcr.io/devcontainers/features/azure-cli:1": {}
-  },
   "customizations": {
     "vscode": {
       "extensions": [
-        "ms-dotnettools.csdevkit",
-        "ms-azuretools.vscode-azure-mcp-server"
+        "ms-dotnettools.csdevkit"
       ]
     }
   },

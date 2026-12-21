@@ -23,7 +23,7 @@ Every template:
 
 The .NET templates add:
 
-- **.NET 11 SDK and the Azure CLI** in the dev container
+- **.NET 11 SDK** in the dev container
 - **MCP servers** — Microsoft Learn, NuGet (`.mcp.json`)
 - **Code quality** — Roslyn analyzers, `.editorconfig`, nullable reference types, TUnit
 - **Skills** — TUnit, code analyzers, the .NET security skills, and per-template skills (HTTP API and web security, Blazor and CSS, CLI)

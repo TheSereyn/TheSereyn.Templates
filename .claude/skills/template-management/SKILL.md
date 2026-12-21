@@ -37,8 +37,8 @@ between templates.
    the same or a lower layer. Use it for `devcontainer.json` (extensions,
    ports, features) and `.claude/settings.json` (permissions, plugins).
    Dependabot reads only `devcontainer.json`, so it does not update a
-   feature pinned in a merge file (the Azure CLI feature in `layers/dotnet`).
-   Check those by hand when bumping features.
+   feature pinned in a merge file. Prefer adding features in the layer that
+   owns `devcontainer.json`, or check them by hand.
 
 Within one layer, plain files are copied before appends and merges run.
 
