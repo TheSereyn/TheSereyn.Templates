@@ -11,17 +11,7 @@
     "ghcr.io/devcontainers/features/github-cli:1": {
       "version": "2"
     },
-    "ghcr.io/devcontainers/features/azure-cli:1": {},
     "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
-  },
-
-  "customizations": {
-    "vscode": {
-      "extensions": [
-        "ms-dotnettools.csdevkit",
-        "ms-azuretools.vscode-azure-mcp-server"
-      ]
-    }
   },
 
   "remoteUser": "vscode",
@@ -36,8 +26,6 @@
   "runArgs": [
     "--security-opt=label=disable"
   ],
-
-  "forwardPorts": [5000, 5001],
 
   "postCreateCommand": "bash .devcontainer/post-create.sh"
 }

@@ -50,12 +50,12 @@ for repo in "${REPOS[@]}"; do
     fi
     changes+=("$status $file$note")
   done < <(
-    join -a1 -a2 -e '' -o '0,1.2,2.2' -t $'\t' \
+    join -a1 -a2 -e '-' -o '0,1.2,2.2' -t $'\t' \
       <(list_files "$OLD/$repo" | sed 's/$/\tx/') \
       <(list_files "$NEW/$repo" | sed 's/$/\tx/') |
     while IFS=$'\t' read -r file in_old in_new; do
-      if [[ -z "$in_old" ]]; then echo "A $file"
-      elif [[ -z "$in_new" ]]; then echo "D $file"
+      if [[ "$in_old" == - ]]; then echo "A $file"
+      elif [[ "$in_new" == - ]]; then echo "D $file"
       elif ! cmp -s "$OLD/$repo/$file" "$NEW/$repo/$file"; then echo "M $file"
       fi
     done

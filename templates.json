@@ -3,6 +3,7 @@
     "name": "minimalapi",
     "repo": "TheSereyn/TheSereyn.Templates.MinimalApi",
     "layers": [
+      "universal",
       "dotnet",
       "web",
       "minimalapi"
@@ -12,6 +13,7 @@
     "name": "blazor",
     "repo": "TheSereyn/TheSereyn.Templates.Blazor",
     "layers": [
+      "universal",
       "dotnet",
       "web",
       "blazor"
@@ -21,6 +23,7 @@
     "name": "cli",
     "repo": "TheSereyn/TheSereyn.Templates.CLI",
     "layers": [
+      "universal",
       "dotnet",
       "cli"
     ]

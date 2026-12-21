@@ -23,7 +23,8 @@ Composition workspace for .NET project templates. Composes ordered layers of sha
 ```
 TheSereyn.Templates/
 ├── layers/         # One folder per layer; each template stacks several
-│   ├── dotnet/     # .NET: shared by every template today
+│   ├── universal/  # Language-neutral: AGENTS.md, CODING_STANDARDS.md, dev container
+│   ├── dotnet/     # .NET: SDK Dockerfile, build files, .NET skills
 │   ├── web/        # Web API section and web skills: MinimalApi and Blazor
 │   ├── minimalapi/
 │   ├── blazor/

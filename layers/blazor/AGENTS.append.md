@@ -1,10 +1,8 @@
 ## Blazor UI
 
-This template adds Blazor UI projects and Razor Class Libraries (RCLs).
+This template adds Blazor UI projects and Razor Class Libraries (RCLs). The component and structure rules are in the Blazor section of [CODING_STANDARDS.md](CODING_STANDARDS.md).
 
 - **Hosting model per feature:** Server, WebAssembly or static SSR is decided feature by feature. It is an ask-first decision; never assume one.
-- The UI talks to the core through the API (WebAssembly) or through application services (Server). Share only contract records with the WebAssembly client, never core business types.
-- Put reusable components in RCLs and keep JavaScript interop to a minimum.
 - Treat everything in the WebAssembly client as public: no secrets, no authorisation decisions that the server does not repeat.
 - Skills: `blazor-architecture`, `css-design-system`, `blazor-wasm-security`, `signalr-and-real-time-security`.
 
