@@ -210,16 +210,9 @@ Section 9 lists the slices in build order. Each slice:
 
 The first slice is the thinnest end-to-end path through the system.
 
-## Hand-off: create the slices on GitHub
+## Hand-off: slice planning
 
-After the user confirms `requirements.md`, offer to create the slices with `gh`. Show the list of milestones and issues first and create them only once the user agrees:
-
-```bash
-gh api repos/{owner}/{repo}/milestones -f title="Slice 1: <name>" -f description="<goal and acceptance>"
-gh issue create --title "<small, complete unit of work>" --body "<acceptance criteria, link to requirements.md>" --milestone "Slice 1: <name>"
-```
-
-The hand-off is complete when every slice in section 9 exists as a milestone or issue and the user has the links.
+After the user confirms `requirements.md`, continue with the `slice-planning` skill, using section 9 as its starting list. It checks the slices, agrees them with the user and creates the milestones and issues on GitHub.
 
 ---
 
