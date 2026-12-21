@@ -40,7 +40,7 @@ Layers are applied left to right. For each layer:
 
 ### Composition is Authoritative
 
-**The composition workspace is the single source of truth.** Downstream template repositories (`TheSereyn.Templates.MinimalApi`, `TheSereyn.Templates.Blazor`, `TheSereyn.Templates.CLI`) are generated from this workspace on every tag push. Any direct commits to downstream repos will be **overwritten** on the next publish.
+**The composition workspace is the single source of truth.** Downstream template repositories (`TheSereyn.Templates.Universal`, `TheSereyn.Templates.MinimalApi`, `TheSereyn.Templates.Blazor`, `TheSereyn.Templates.CLI`) are generated from this workspace on every tag push. Any direct commits to downstream repos will be **overwritten** on the next publish.
 
 If you need to hotfix a downstream repo, make the change here and republish.
 

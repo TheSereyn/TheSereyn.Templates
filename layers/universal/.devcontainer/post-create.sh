@@ -17,8 +17,8 @@ claude --version
 
 # ── Shell integration (idempotent via marker) ─────────────────────────
 echo "--> Configuring shell integration"
-if ! grep -qF "$BASHRC_MARKER" /home/vscode/.bashrc 2>/dev/null; then
-  cat >> /home/vscode/.bashrc << 'BASHRC'
+if ! grep -qF "$BASHRC_MARKER" "$HOME/.bashrc" 2>/dev/null; then
+  cat >> "$HOME/.bashrc" << 'BASHRC'
 # TheSereyn devcontainer managed block
 # Ensure ~/.local/bin is on PATH (user-installed tools)
 export PATH="$HOME/.local/bin:$PATH"

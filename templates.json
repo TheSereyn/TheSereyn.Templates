@@ -27,5 +27,12 @@
       "dotnet",
       "cli"
     ]
+  },
+  {
+    "name": "universal",
+    "repo": "TheSereyn/TheSereyn.Templates.Universal",
+    "layers": [
+      "universal"
+    ]
   }
 ]

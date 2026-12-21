@@ -18,7 +18,8 @@ The templates now target Claude Code instead of Squad and GitHub Copilot. This i
 - **The workspace itself** gets the same setup: Claude Code in its dev container, the repository rules in `AGENTS.md`, `.claude/settings.json` deny rules for pushing to `main`, tagging and running workflows, and the Microsoft Learn MCP server in `.mcp.json`
 
 ### Added
-- `verify-devcontainers.sh` — builds and starts the workspace, MinimalApi and Blazor dev containers, then checks the SDK, throwaway `dotnet new` builds and vulnerable packages inside them. Runs locally on Docker or Podman, and on pull requests that touch the dev containers or templates
+- **TheSereyn.Templates.Universal**, a new language-neutral template built from the universal layer alone: a small `devcontainers/base:noble` dev container, and a `/setup` step that adds dev container features for your languages (Python, Node, Go, Java, Rust, .NET) or switches to the full universal image. `verify-devcontainers.sh` has a `universal` target, and every target now fails on `gh` older than 2.94 or a plugin in `enabledPlugins` that did not install
+- `verify-devcontainers.sh` — builds and starts the workspace and template dev containers, then checks the SDK, throwaway `dotnet new` builds and vulnerable packages inside them. Runs locally on Docker or Podman, and on pull requests that touch the dev containers or templates
 - **Dependabot tracks every dev container, SDK and tool manifest** in this repository, including the template sources in `base/` and `overlays/`. The .NET images and `global.json` move in one pull request, and new .NET majors are ignored
 - `.github/dependabot.yml.template` in every template — rename it to `dependabot.yml` in a new project to turn on weekly updates
 
