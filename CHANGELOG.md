@@ -7,11 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-21
+
 ### Breaking — Claude-first templates
-The templates now target Claude Code instead of Squad and GitHub Copilot. This is the next major version.
+The templates now target Claude Code instead of Squad and GitHub Copilot. Projects already created from a template are not affected.
 - **Removed:** Squad (`.squad/`, agents and workflows), Spec Kit (Python, uv, `specify`), the Copilot instructions, prompts and MCP config, and StyleCop. Naming and spacing rules moved into `.editorconfig` as build warnings
-- **Skills** live in `.claude/skills/`. Reworked for the new setup, plus new `tdd`, `slice-planning`, `release-gate`, `http-api` and `setup` skills
-- **`AGENTS.md`** replaces `copilot-instructions.md`, with per-template `AGENTS.append.md` overlays
+- **Skills** live in `.claude/skills/`. Reworked for the new setup, plus new `release-gate`, `http-api` and `setup` skills
+- **`AGENTS.md`** replaces `copilot-instructions.md`, with an `AGENTS.append.md` section from each layer
 - **`.mcp.json`** configures the Microsoft Learn and NuGet MCP servers, and `.claude/settings.json` sets permissions and a first-run hook
 - **Claude Code in the dev container**, with its config kept in a named volume
 - **`/setup`** fills in the project name, profile and README on first run
@@ -20,7 +22,7 @@ The templates now target Claude Code instead of Squad and GitHub Copilot. This i
 ### Added
 - **TheSereyn.Templates.Universal**, a new language-neutral template built from the universal layer alone: a small `devcontainers/base:noble` dev container, and a `/setup` step that adds dev container features for your languages (Python, Node, Go, Java, Rust, .NET) or switches to the full universal image. `verify-devcontainers.sh` has a `universal` target, and every target now fails on `gh` older than 2.94 or a plugin in `enabledPlugins` that did not install
 - `verify-devcontainers.sh` — builds and starts the workspace and template dev containers, then checks the SDK, throwaway `dotnet new` builds and vulnerable packages inside them. Runs locally on Docker or Podman, and on pull requests that touch the dev containers or templates
-- **Dependabot tracks every dev container, SDK and tool manifest** in this repository, including the template sources in `base/` and `overlays/`. The .NET images and `global.json` move in one pull request, and new .NET majors are ignored
+- **Dependabot tracks every dev container, SDK and tool manifest** in this repository, including the template sources in `layers/`. The .NET images and `global.json` move in one pull request, and new .NET majors are ignored
 - `.github/dependabot.yml.template` in every template — rename it to `dependabot.yml` in a new project to turn on weekly updates
 
 ### Changed
@@ -35,11 +37,10 @@ The templates now target Claude Code instead of Squad and GitHub Copilot. This i
 - **No default licence.** Templates ship no `LICENSE`. `/setup` asks for one with nothing preselected: MIT, Apache-2.0, proprietary, or any licence GitHub knows (`gh api licenses/<key>`)
 - **Minimal READMEs** for each template, which `/setup` rewrites as the project's own
 - **Workspace dev container moved to .NET 11** — `11.0-resolute` (Ubuntu 26.04) pinned by digest in a Dockerfile, with Node 26 LTS on the `node:2` feature
-- **Templates moved to .NET 11** — `net11.0`, SDK 11.0.101 or later, and the same digest-pinned `11.0-resolute` (Ubuntu 26.04) image as the workspace, with Node 26 LTS and Python 3.15
+- **Templates moved to .NET 11** — `net11.0`, SDK 11.0.101 or later, and the same digest-pinned `11.0-resolute` (Ubuntu 26.04) image as the workspace, with Node 26 LTS
 - **The .NET SDK is copied from the official `dotnet/sdk` image** into the workspace and template dev containers, so security releases do not wait for the dev container image
-- **StyleCop.Analyzers 1.3.180** replaces the 1.2 beta. Its new rules apply at their default severity, so existing code may report new errors
-- **Dev container tool versions moved into manifests** — `.devcontainer/.config/dotnet-tools.json`, `.devcontainer/requirements.txt` and, for Blazor, `.devcontainer/package.json`. Rebuilding the container moves installed tools to the pinned versions
-- Dev container tools updated: NuGet MCP server 1.4.23, uv 0.14.0, Spec Kit 1.5.1 (now pinned, from PyPI), Playwright 1.66.1, Playwright CLI 0.1.27 and Playwright MCP 0.0.88
+- **Dev container tool versions moved into manifests** — `.devcontainer/.config/dotnet-tools.json` and, for Blazor, `.devcontainer/package.json`. Rebuilding the container moves installed tools to the pinned versions
+- Dev container tools updated: NuGet MCP server 1.4.23, Playwright 1.66.1 and Playwright CLI 0.1.27
 - An unreachable vulnerability feed (NU1900) no longer fails a build. Vulnerable packages still do
 - `verify-devcontainers.sh` also fails when an installed tool differs from its manifest
 - `.editorconfig` in every template — nine style and design rules that the SDK's starter `Program.cs` breaks are now suggestions in `Program.cs`. CA5394 (insecure `Random`) stays an error, so the sample weather code still has to be removed
@@ -50,8 +51,18 @@ The templates now target Claude Code instead of Squad and GitHub Copilot. This i
 ### Removed
 - **The Azure CLI feature and the Azure MCP Server extension** from the .NET dev containers. Add them per project when needed
 - **The Playwright VS Code extension** from the Blazor dev container. Browser checks use the Playwright CLI and its Claude Code skill
-- `requirements-gathering`, `slice-planning` and `tdd` skills — replaced by the plugin's `grill-with-docs`, `to-spec`, `to-tickets` and `tdd`
+- `requirements-gathering` skill — replaced by the plugin's `grill-with-docs`, `to-spec`, `to-tickets` and `tdd`
 - `--userns=keep-id` from the workspace dev container — Docker rejects it, and the Dev Container CLI adds it on Podman
+
+## [0.5.1] - 2026-06-22
+
+### Added
+- `devcontainer-runtime-setup` skill — detects Docker or Podman
+
+### Changed
+- Simplified the shared dev container bootstrap
+- `hire-security-architect` prompt replaced by `security-compliance-review`
+- Prompts use `agent` in place of the deprecated `mode`
 
 ## [0.5.0] - 2026-04-14
 

@@ -21,6 +21,7 @@ The token must have the following permissions on each downstream repository:
    - `TheSereyn/TheSereyn.Templates.MinimalApi`
    - `TheSereyn/TheSereyn.Templates.Blazor`
    - `TheSereyn/TheSereyn.Templates.CLI`
+   - `TheSereyn/TheSereyn.Templates.Universal`
 6. Under "Repository permissions", grant **Contents: Read and write**
 7. Copy the token
 8. In this repository: Settings → Secrets and Variables → Actions → New repository secret
