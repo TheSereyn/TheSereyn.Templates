@@ -15,6 +15,7 @@ The templates now target Claude Code instead of Squad and GitHub Copilot. This i
 - **`.mcp.json`** configures the Microsoft Learn and NuGet MCP servers, and `.claude/settings.json` sets permissions and a first-run hook
 - **Claude Code in the dev container**, with its config kept in a named volume
 - **`/setup`** fills in the project name, profile and README on first run
+- **The workspace itself** gets the same setup: Claude Code in its dev container, the repository rules in `AGENTS.md`, `.claude/settings.json` deny rules for pushing to `main`, tagging and running workflows, and the Microsoft Learn MCP server in `.mcp.json`
 
 ### Added
 - `verify-devcontainers.sh` — builds and starts the workspace, MinimalApi and Blazor dev containers, then checks the SDK, throwaway `dotnet new` builds and vulnerable packages inside them. Runs locally on Docker or Podman, and on pull requests that touch the dev containers or templates

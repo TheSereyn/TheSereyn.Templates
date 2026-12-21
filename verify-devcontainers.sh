@@ -238,7 +238,7 @@ verify_target() {
   check_sdk_updates
   # The workspace container has no tool manifests.
   [[ "$TARGET" == "workspace" ]] || check_tools
-  [[ "$TARGET" == "workspace" ]] || check_claude
+  check_claude
   case "$TARGET" in
     workspace) in_container 'bash validate.sh' || fail "validate.sh fails in the container" ;;
     minimalapi) check_project webapi; check_project console ;;
