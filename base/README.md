@@ -47,7 +47,7 @@ If GitHub Copilot is unavailable, the Dev Container still provides a complete .N
 |-----------|-------------|
 | **Dev Container** | .NET 11, Node 26, Claude Code, GitHub CLI, Azure CLI |
 | **MCP Servers** | Microsoft Learn, NuGet (`.mcp.json`) |
-| **Skills** | TUnit testing, project conventions, security (modular skill tree), code analyzers |
+| **Skills** | TUnit testing, security (modular skill tree), code analyzers |
 | **Code Quality** | Roslyn Analyzers, .editorconfig, nullable reference types |
 
 ### Development Workflow

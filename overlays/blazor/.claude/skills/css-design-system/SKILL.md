@@ -1,6 +1,6 @@
 ---
 name: "css-design-system"
-description: "CSS architecture guidance for Blazor projects: design tokens, CUBE CSS methodology, cascade layers, and Blazor CSS isolation patterns"
+description: "CSS architecture for Blazor: design tokens, CUBE CSS with cascade layers, Blazor CSS isolation, dark theme and accessibility. Use when writing or reviewing any CSS or .razor.css file, adding a component style, or setting up the global stylesheets."
 ---
 
 # CSS Design System
@@ -48,65 +48,7 @@ Never define colours using hex, `rgb()`, or `hsl()`.
 
 ### Reference Token Set
 
-This is the complete token vocabulary. All tokens are defined on `:root` inside `@layer tokens`:
-
-```css
-@layer tokens {
-  :root {
-    /* Colour — oklch for perceptual uniformity */
-    --color-primary: oklch(55% 0.2 250);
-    --color-primary-light: color-mix(in oklch, var(--color-primary) 40%, white);
-    --color-primary-dark: color-mix(in oklch, var(--color-primary) 70%, black);
-    --color-surface: oklch(98% 0 0);
-    --color-text: oklch(20% 0 0);
-    --color-text-muted: oklch(45% 0 0);
-    --color-border: oklch(85% 0 0);
-    --color-danger: oklch(55% 0.2 25);
-    --color-success: oklch(55% 0.15 145);
-
-    /* Spacing scale */
-    --space-3xs: 0.125rem;
-    --space-2xs: 0.25rem;
-    --space-xs: 0.5rem;
-    --space-sm: 0.75rem;
-    --space-md: 1rem;
-    --space-lg: 1.5rem;
-    --space-xl: 2rem;
-    --space-2xl: 3rem;
-    --space-3xl: 4rem;
-
-    /* Typography */
-    --font-family-body: system-ui, -apple-system, sans-serif;
-    --font-family-mono: ui-monospace, 'Cascadia Code', 'Fira Code', monospace;
-    --font-size-sm: 0.875rem;
-    --font-size-body: 1rem;
-    --font-size-lg: 1.25rem;
-    --font-size-xl: 1.5rem;
-    --font-size-2xl: 2rem;
-    --font-weight-normal: 400;
-    --font-weight-medium: 500;
-    --font-weight-bold: 700;
-    --line-height-tight: 1.25;
-    --line-height-body: 1.6;
-
-    /* Borders & Radii */
-    --radius-sm: 0.25rem;
-    --radius-md: 0.5rem;
-    --radius-lg: 1rem;
-    --radius-full: 9999px;
-    --border-width: 1px;
-
-    /* Shadows */
-    --shadow-sm: 0 1px 2px oklch(0% 0 0 / 0.05);
-    --shadow-md: 0 4px 6px oklch(0% 0 0 / 0.1);
-    --shadow-lg: 0 10px 15px oklch(0% 0 0 / 0.15);
-
-    /* Transitions */
-    --transition-fast: 150ms ease;
-    --transition-normal: 250ms ease;
-  }
-}
-```
+The complete starting token vocabulary (colour, spacing, typography, radius, shadow, motion) is in [tokens.md](tokens.md). Copy it into `wwwroot/css/_tokens.css` when setting up styles, and extend it there.
 
 **Hard rule:** NEVER hardcode any design value. Always use `var(--token-name)`. If a needed token doesn't exist, add it to `_tokens.css` first.
 
@@ -338,116 +280,9 @@ If a style applies only to one component, it belongs in that component's `.razor
 
 CSS custom properties cascade through Blazor isolation boundaries. A token defined on `:root` is available in every `.razor.css` file. This is the mechanism that makes the design system work — tokens flow down the component tree without any special wiring.
 
-## Modern CSS Features Reference
+## Modern CSS Features
 
-### CSS Nesting
-
-Reduce repetition in `.razor.css` files. Nest related selectors using `&`:
-
-```css
-.card {
-  padding: var(--space-md);
-
-  & h2 { font-size: var(--font-size-xl); }
-  &:hover { box-shadow: var(--shadow-md); }
-}
-```
-
-**When to use:** Always in `.razor.css` files for related selectors.
-**Baseline:** Chrome 120+, Firefox 117+, Safari 17.2+ (Dec 2023).
-
-### Container Queries
-
-Component-responsive design. A component adapts to its container's size, not the viewport. Prefer container queries over media queries for component-level responsiveness.
-
-```css
-.card-container {
-  container-type: inline-size;
-}
-
-@container (width > 400px) {
-  .card { grid-template-columns: 1fr 2fr; }
-}
-```
-
-**When to use:** Any component that must adapt to where it's placed (sidebar, main content, modal).
-**Baseline:** Chrome 105+, Firefox 110+, Safari 16+ (Feb 2023).
-
-### `:has()` Selector
-
-Parent-conditional styling without JavaScript. Select a parent based on its contents:
-
-```css
-.form-group:has(:invalid) {
-  border-color: var(--color-danger);
-}
-
-.card:has(img) {
-  grid-template-columns: 1fr 2fr;
-}
-```
-
-**When to use:** Conditional styling that would otherwise require JS to toggle a class on a parent.
-**Baseline:** Chrome 105+, Firefox 121+, Safari 15.4+ (Dec 2023).
-
-### Logical Properties
-
-Flow-relative alternatives to physical properties. Always prefer logical properties:
-
-| Physical (avoid) | Logical (use) |
-|-------------------|---------------|
-| `margin-left` | `margin-inline-start` |
-| `margin-right` | `margin-inline-end` |
-| `padding-top` | `padding-block-start` |
-| `width` | `inline-size` |
-| `height` | `block-size` |
-
-```css
-.sidebar {
-  padding-inline: var(--space-md);
-  margin-block-end: var(--space-lg);
-  border-inline-end: var(--border-width) solid var(--color-border);
-}
-```
-
-**When to use:** Always. Use `margin-inline`, `padding-block`, `inline-size`, `block-size` instead of physical counterparts.
-**Baseline:** All browsers since 2021.
-
-### `oklch()` / `color-mix()`
-
-Perceptually uniform colour model and colour blending:
-
-```css
-/* Define a base colour */
---color-primary: oklch(55% 0.2 250);
-
-/* Derive tints and shades */
---color-primary-light: color-mix(in oklch, var(--color-primary) 40%, white);
---color-primary-dark: color-mix(in oklch, var(--color-primary) 70%, black);
-```
-
-**When to use:** All colour definitions use `oklch()`. Use `color-mix()` to generate variants from base colours.
-**Baseline:** Chrome 111+, Firefox 113+, Safari 15.4+ (May 2023).
-
-### `@property`
-
-Typed custom properties with default values. Required for animating custom properties:
-
-```css
-@property --progress {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 0%;
-}
-
-.progress-bar {
-  background: linear-gradient(to right, var(--color-primary) var(--progress), transparent var(--progress));
-  transition: --progress var(--transition-normal);
-}
-```
-
-**When to use:** When a custom property needs to be animated or requires type checking.
-**Baseline:** Chrome 85+, Firefox 128+, Safari 15.4+ (Jul 2024).
+Use native CSS nesting, container queries, `:has()`, logical properties, `oklch()` with `color-mix()`, and `@property`. When to use each, with examples and browser baselines, is in [modern-css.md](modern-css.md). Read it before writing new layout or colour code.
 
 ## Dark Theme Pattern
 
@@ -629,7 +464,7 @@ Use `:focus-visible` for focus indicators, not `:focus`. This ensures keyboard u
 
 ### Blazor CSS Isolation
 
-- [Microsoft Learn — Blazor CSS Isolation](https://learn.microsoft.com/en-us/aspnet/core/blazor/components/css-isolation?view=aspnetcore-10.0)
+- [Microsoft Learn — Blazor CSS Isolation](https://learn.microsoft.com/en-us/aspnet/core/blazor/components/css-isolation)
 - [Clean CSS Architecture for Blazor](https://codingwithdavid.blogspot.com/2025/04/structuring-css-in-blazor-applications.html)
 - [Styling Blazor Child Components (::deep)](https://jonathancrozier.com/blog/styling-blazor-child-components-with-css-isolation-what-you-really-need-to-know)
 

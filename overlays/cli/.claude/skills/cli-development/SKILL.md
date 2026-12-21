@@ -1,6 +1,6 @@
 ---
 name: "cli-development"
-description: "CLI application development patterns — System.CommandLine parsing, Spectre.Console output, command architecture, testing, exit codes, and alternative packages"
+description: "CLI application patterns: System.CommandLine parsing, command and handler structure, Spectre.Console output, exit codes, stdout/stderr, configuration, testing and alternative packages. Use when adding or changing a command, its output or its error handling."
 ---
 
 # CLI Development
@@ -166,6 +166,62 @@ Option<FileInfo> fileOption = new("--file")
 | `option.Recursive = true` | Option available to all subcommands |
 | `option.AllowMultipleArgumentsPerToken = true` | Accept multiple values |
 
+## Command Architecture
+
+Separate the command definition (parsing) from the handler (logic), so the handler can be tested without parsing:
+
+```csharp
+// ExportCommand.cs: options, arguments and wiring only
+public static class ExportCommand
+{
+    public static Command Create()
+    {
+        Option<FileInfo> outputOption = new("--output", "-o") { Description = "Output file path", Required = true };
+        Option<string> formatOption = new("--format", "-f") { Description = "Output format", DefaultValueFactory = _ => "json" };
+
+        Command command = new("export", "Export data to a file") { outputOption, formatOption };
+        command.SetAction((parseResult, cancellationToken) => ExportHandler.ExecuteAsync(
+            parseResult.GetRequiredValue(outputOption),
+            parseResult.GetRequiredValue(formatOption),
+            cancellationToken));
+        return command;
+    }
+}
+
+// ExportHandler.cs: the logic, returning an exit code
+public static class ExportHandler
+{
+    public static async Task<int> ExecuteAsync(FileInfo output, string format, CancellationToken cancellationToken)
+    {
+        // Implementation
+        return 0;
+    }
+}
+```
+
+Organise by command, one folder each, with infrastructure behind interfaces:
+
+```
+src/
+├── Commands/
+│   ├── Export/
+│   │   ├── ExportCommand.cs      # definition: options, arguments, wiring
+│   │   └── ExportHandler.cs      # logic
+│   └── CommandRegistration.cs    # adds every command to the RootCommand
+├── Infrastructure/               # file system, configuration, external clients
+└── Program.cs                    # RootCommand, parse, invoke
+```
+
+Name commands and handlers `{Verb}{Entity}Command` and `{Verb}{Entity}Handler`.
+
+### Cancellation and Ctrl+C
+
+Use the async `SetAction` overload and `InvokeAsync()`: System.CommandLine cancels the token on Ctrl+C. Pass the token through every call and return exit code `130` when the operation was interrupted.
+
+### Configuration
+
+Prefer command-line options for a simple tool. When defaults must persist across runs, bind a strongly-typed options class from `appsettings.json` and environment variables (`Tool__DefaultFormat`); environment variables win over the file, and command-line options win over both.
+
 ## Spectre.Console — Rich Terminal Output
 
 Spectre.Console is the .NET Foundation library for rich terminal output. It pairs with System.CommandLine — one handles parsing, the other handles presentation.
@@ -252,7 +308,7 @@ else
 | `0` | Success | Command completed without errors |
 | `1` | General error / usage error | Invalid arguments, missing required options, help requested |
 | `2` | Runtime error | Operation failed (file not found, network error, etc.) |
-| `130` | Interrupted | User pressed Ctrl+C (`SIGINT`) |
+| `130` | Interrupted | User pressed Ctrl+C (`SIGINT`); see [Cancellation and Ctrl+C](#cancellation-and-ctrlc) |
 
 System.CommandLine returns `1` automatically for parse errors and `0` for help/version display.
 
@@ -348,6 +404,7 @@ public async Task Command_WritesExpectedOutput()
 - Test exit codes for each error path
 - Test with and without interactive TTY
 - Test stdin piping if the command supports it
+- Name tests `Method_Scenario_ExpectedResult` and arrange-act-assert with async TUnit assertions (see `tunit-testing`)
 
 ## Alternative Packages
 

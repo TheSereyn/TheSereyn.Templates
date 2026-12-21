@@ -1,13 +1,13 @@
 ---
-name: "requirements-gathering"
-description: "Structured 10-phase requirements interview methodology — progressive-depth questioning, MoSCoW prioritisation, and comprehensive requirements.md output template. Discovery tool for early-stage projects."
+name: requirements-gathering
+description: "Structured requirements interview that turns a vague idea into docs/planning/requirements.md and a first set of vertical slices (a GitHub milestone with issues, or single issues). Use when an idea or feature is still fuzzy, when several stakeholders need interviewing, or before planning the first slice of a new project."
 ---
 
 # Requirements Gathering
 
 ## Overview
 
-This skill defines a structured methodology for eliciting comprehensive project requirements through a conversational interview. It produces a `docs/planning/requirements.md` file that is used to plan the work and design the system.
+This skill defines a structured methodology for eliciting comprehensive project requirements through a conversational interview. It produces `docs/planning/requirements.md` and, from it, a set of **vertical slices**: each one a feature the user can run, tracked as a GitHub milestone with issues (large slice) or a single issue (small slice).
 
 ### When to Use
 
@@ -15,6 +15,8 @@ This interview is a **discovery tool**, not a mandatory step. Use it when:
 - The project idea is still vague and needs structured exploration
 - Multiple stakeholders need to be interviewed before formalising specifications
 - The domain is complex and benefits from progressive-depth questioning
+
+For a small, clear feature, skip the interview and go straight to slicing it.
 
 ## Core Principles
 
@@ -105,10 +107,11 @@ Work through these phases in order. Skip or merge phases that aren't relevant ba
 - Biggest risks to the project
 - Known unknowns needing spikes or prototypes
 
-### Phase 10 — Prioritisation and Phasing
+### Phase 10 — Prioritisation and Slices
 - MVP must-haves vs deferrable features
+- The thinnest end-to-end path a user could run first (the first slice)
 - Dependencies between features constraining build order
-- High-value/high-risk features (candidates for early prototyping)
+- High-value/high-risk features (candidates for an early slice or a spike)
 
 ---
 
@@ -119,7 +122,7 @@ Work through these phases in order. Skip or merge phases that aren't relevant ba
 3. If an answer reveals something about a later phase, note it but stay focused on the current phase.
 4. Track and display phase completion status as you go.
 5. If the user goes off-topic, capture the information but steer back.
-6. When all phases are covered, announce you'll compile the requirements document.
+6. When all phases are covered, announce you'll compile the requirements document and propose slices.
 
 ---
 
@@ -178,10 +181,10 @@ status: draft
 ### 8.2 Assumptions to Validate
 ### 8.3 Open Questions
 
-## 9. Phasing and Prioritisation
-### 9.1 MVP Scope
-### 9.2 Future Phases
-### 9.3 Feature Dependencies
+## 9. Slices
+### 9.1 Slice list (in build order)
+### 9.2 Future Considerations
+### 9.3 Dependencies Between Slices
 
 ## Appendix
 ### A. Glossary
@@ -195,6 +198,28 @@ status: draft
 - Tag each requirement with MoSCoW priority: **Must** / **Should** / **Could** / **Won't**.
 - Cross-reference `AGENTS.md` for established decisions.
 - End with an Open Questions section for anything needing resolution.
+
+### Slices
+
+Section 9 lists the slices in build order. Each slice:
+
+- ends in something a user can run and use (an endpoint that answers, a page that works, a command that completes), not a layer or a technical task;
+- names the Must requirements it delivers, so every Must lands in exactly one slice;
+- has acceptance criteria written as observable behaviour, including at least one failure case;
+- is sized as a **milestone with issues** when it needs several pull requests, or a **single issue** when one pull request will do.
+
+The first slice is the thinnest end-to-end path through the system.
+
+## Hand-off: create the slices on GitHub
+
+After the user confirms `requirements.md`, offer to create the slices with `gh`. Show the list of milestones and issues first and create them only once the user agrees:
+
+```bash
+gh api repos/{owner}/{repo}/milestones -f title="Slice 1: <name>" -f description="<goal and acceptance>"
+gh issue create --title "<small, complete unit of work>" --body "<acceptance criteria, link to requirements.md>" --milestone "Slice 1: <name>"
+```
+
+The hand-off is complete when every slice in section 9 exists as a milestone or issue and the user has the links.
 
 ---
 

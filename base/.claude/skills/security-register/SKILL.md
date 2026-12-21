@@ -1,89 +1,83 @@
 ---
-name: "security-register"
-description: "Maintain a project-level security register for tracking vulnerabilities, security findings, and their remediation status. Use when recording, updating, or reviewing security findings."
+name: security-register
+description: "Track security findings on GitHub: public issues for non-exploitable findings, private security advisories for exploitable ones, with severity, CVSS and status, reviewed at the release gate. Use when recording a security finding from a review, scan or report, updating its status, or listing open findings before a release."
 ---
 
 # Security Register
 
-## Purpose
+The register is GitHub itself, so findings live next to the work that fixes them:
 
-The security register is a living document at `docs/security/register.md` that tracks all security findings — whether from code reviews, dependency scans, penetration tests, or external reports.
+- **Not exploitable** (hardening, defence in depth, informational, an outdated but unaffected dependency): a **GitHub issue** with the `security` label.
+- **Exploitable** (an attacker could use it today, or the details would help one): a **private security advisory** on the repository. Keep the details of an exploitable finding out of public issues, commit messages, PR descriptions and comments; refer to it only by its advisory ID (`GHSA-xxxx-xxxx-xxxx`).
 
-## Register Structure
+When unsure which applies, treat it as exploitable.
 
-Initialise the register with this structure:
+Open findings are reviewed at the release gate, not on every commit, unless the severity table below says otherwise.
 
-```markdown
----
-title: Security Register
-last-updated: YYYY-MM-DD
----
+## Recording a finding
 
-# Security Register
+Gather the fields first:
 
-## Open Findings
+- **Title:** short and specific (`Order export allows path traversal`).
+- **Severity:** from the table below, with a CVSS score and vector when you can calculate one.
+- **Category:** the OWASP Top 10 or API Security Top 10 entry, and the CWE.
+- **Source:** code review, dependency scan, pen test, external report.
+- **Location:** file and line, endpoint, or component.
+- **Description, impact and recommendation**, plus the CVE for a dependency finding.
 
-| ID | Severity | Category | Title | Found | Status | Owner |
-|----|----------|----------|-------|-------|--------|-------|
+### As an issue
 
-## Mitigated Findings
-
-| ID | Severity | Category | Title | Found | Resolved | Resolution |
-|----|----------|----------|-------|-------|----------|------------|
-
-## Accepted Risks
-
-| ID | Severity | Category | Title | Accepted By | Justification | Review Date |
-|----|----------|----------|-------|-------------|---------------|-------------|
+```bash
+gh label create security --description "Security finding" --color B60205 2>/dev/null || true
+gh issue create --label security --title "Security: <title>" --body "<fields above>"
 ```
 
-## Finding Entry Template
+### As a private advisory
 
-When adding a new finding:
+Create a draft repository security advisory. Only the repository admins and the collaborators you add can see it:
 
-```markdown
-### SEC-NNN: [Title]
-
-- **Severity:** Critical | High | Medium | Low | Informational
-- **Category:** OWASP reference (e.g., A01 Broken Access Control)
-- **Status:** Open | In Progress | Mitigated | Accepted | Won't Fix | Duplicate | False Positive
-- **Found:** YYYY-MM-DD
-- **Source:** Code review | Dependency scan | Pen test | Bug report | etc.
-- **Location:** File path or component
-- **Description:** What the vulnerability is
-- **Impact:** What an attacker could achieve
-- **Recommendation:** How to fix it
-- **CVE:** If applicable
-- **Owner:** Who is responsible for remediation
-- **Target Date:** When remediation should be complete
+```bash
+gh api repos/{owner}/{repo}/security-advisories --method POST --input - <<'JSON'
+{
+  "summary": "<title>",
+  "description": "<description, impact, location and recommendation>",
+  "severity": "high",
+  "vulnerabilities": [{ "package": { "ecosystem": "other", "name": "<project name>" } }]
+}
+JSON
 ```
 
-## Severity Definitions
+If the call is refused, ask the user to open **Security → Advisories → New draft security advisory** in the repository and paste the fields. Check the request shape against the [repository security advisories API](https://docs.github.com/rest/security-advisories/repository-advisories) if it has changed.
 
-| Severity | Definition | Response Time |
-|----------|-----------|---------------|
-| **Critical** | Exploitable vulnerability with severe business impact. Data breach, RCE, auth bypass. | Immediate — stop other work |
-| **High** | Significant vulnerability requiring prompt attention. Privilege escalation, data exposure. | Within current sprint |
-| **Medium** | Vulnerability with limited impact or requiring specific conditions. | Next sprint |
-| **Low** | Minor issue or defense-in-depth improvement. | Backlog |
-| **Informational** | Observation or improvement recommendation. No exploitable vulnerability. | Backlog |
+Fix an advisory in its temporary private fork, or on a branch whose name and commits do not describe the vulnerability. Publish the advisory only after the fix has shipped.
 
-## Workflow
+## Severity
 
-1. **Record** — Add finding with full details when discovered
-2. **Triage** — Assign severity, owner, and target date
-3. **Remediate** — Fix the issue, reference the finding ID in commit messages
-4. **Verify** — Confirm the fix addresses the finding
-5. **Close** — Move to Mitigated Findings table with resolution details
+| Severity | Definition | Response |
+|----------|-----------|----------|
+| **Critical** | Exploitable with severe impact: data breach, remote code execution, authentication bypass. | Stop other work and fix now, without waiting for the release gate. |
+| **High** | Significant and exploitable: privilege escalation, data exposure. | Fix before the next release. |
+| **Medium** | Limited impact, or needs specific conditions. | Decide at the release gate. |
+| **Low** | Minor issue or defence-in-depth improvement. | Backlog. |
+| **Informational** | An observation with no exploitable weakness. | Backlog, or close with a note. |
 
-For accepted risks, document the business justification and set a review date to reassess.
+## Lifecycle
 
-## Integration Points
+1. **Record** the finding as above.
+2. **Fix** it on a branch. Reference the issue (`Fixes #12`); for an advisory, reference nothing that reveals it.
+3. **Verify** the fix with a test that fails without it.
+4. **Close** the issue, or publish the advisory once the fixed version is released.
+5. **Accept a risk** only with the user's agreement: label the issue `risk-accepted`, record the justification and a review date in it, and leave it open until that date.
 
-- Reference finding IDs (SEC-NNN) in commit messages and PR descriptions
-- Review the register during sprint planning for outstanding items
-- Cross-reference with the `security-review-core` skill for systematic code review
-- Update after dependency scans (`dotnet list package --vulnerable`)
+## Listing open findings
+
+```bash
+gh issue list --label security --state open
+gh api repos/{owner}/{repo}/security-advisories \
+  --jq '.[] | select(.state == "draft" or .state == "triage") | [.ghsa_id, .severity, .summary] | @tsv'
+```
+
+The list is complete when both commands have run and every open finding has a severity.
 
 ## CVSS Scoring
 

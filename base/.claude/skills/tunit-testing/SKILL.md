@@ -1,196 +1,127 @@
 ---
-name: "tunit-testing"
-description: "TUnit framework on Microsoft Testing Platform — how to write, run, and debug tests in .NET projects using TUnit instead of xUnit/NUnit/MSTest"
+name: tunit-testing
+description: "TUnit on Microsoft Testing Platform: writing, running and filtering tests in this .NET 11 project. Use when writing or fixing a test, running tests from the command line or CI, or translating xUnit, NUnit or MSTest habits."
 ---
 
-# TUnit Testing — Microsoft Testing Platform
+# TUnit Testing
 
-## Context
+This project tests with **TUnit** on **Microsoft Testing Platform (MTP)**, run natively by `dotnet test` on .NET 11. The habits that break it are xUnit or NUnit syntax and VSTest command-line flags; the tables below give the TUnit form of each. Check anything not covered here against <https://tunit.dev/docs/intro>.
 
-This project uses **TUnit** on **.NET 10 native Microsoft Testing Platform (MTP) mode**. Agents consistently get this wrong by defaulting to xUnit/NUnit patterns or using VSTest-style CLI flags. This skill prevents those mistakes.
+## Setup
 
-## Key Facts
+- Test projects are console apps (`<OutputType>Exe</OutputType>`) that reference the `TUnit` package. Its version lives in `Directory.Packages.props`.
+- Leave out `Microsoft.NET.Test.Sdk` and `coverlet.*`: both break TUnit discovery or coverage. Coverage and TRX reports come with the `TUnit` package.
+- `global.json` sets `"test": { "runner": "Microsoft.Testing.Platform" }`, so `dotnet test` runs MTP directly. `TestingPlatformDotnetTestSupport` is not needed, and MTP flags go straight after `dotnet test` with no `--` separator.
+- `dotnet new install TUnit.Templates` then `dotnet new TUnit -n {{PROJECT_NAME}}.Tests` scaffolds a project; delete the sample tests it generates.
 
-- **Framework:** TUnit (Apache 2.0 licensed), NOT xUnit, NUnit, or MSTest
-- **Platform:** Microsoft Testing Platform (MTP), NOT VSTest
-- **Package:** `TUnit` via NuGet
-- **Run mode:** .NET 10 native MTP mode via `global.json` configuration
-- **Test attribute:** `[Test]` — NOT `[Fact]`, `[Theory]`, `[TestMethod]`
-- **Assertions:** Async — `await Assert.That(value).IsEqualTo(expected);`
-
-## Running Tests
-
-### .NET 10 Native MTP Mode
-
-The project configures MTP in `global.json`:
-
-```json
-{
-  "sdk": { "version": "10.0.100", "rollForward": "latestFeature" },
-  "test": { "runner": "Microsoft.Testing.Platform" }
-}
-```
-
-With native MTP mode:
-- Use `dotnet test` directly — it routes through MTP, not VSTest
-- The `TestingPlatformDotnetTestSupport` MSBuild property is **NOT needed** and must NOT be set
-- The extra `--` separator between `dotnet test` args and MTP args is **no longer required**
-
-### CLI Commands
+## Running tests
 
 ```bash
-# Run all tests
-dotnet test
-
-# Run tests in Release config
-dotnet test -c Release
-
-# Run tests with TRX report (CI)
-dotnet test -c Release --no-build --report-trx --report-trx-filename results.trx
-
-# Run tests with code coverage (CI)
-dotnet test -c Release --no-build --coverage
-
-# Run a specific test project
-dotnet test tests/MyProject.Tests/
+dotnet test                                            # everything
+dotnet test tests/{{PROJECT_NAME}}.Tests/              # one project
+dotnet test --treenode-filter "/*/*/OrderTests/*"      # one class: /Assembly/Namespace/Class/Test
+dotnet test --treenode-filter "/*/*/*/*[Category=Smoke]"
+dotnet test -c Release --report-trx --coverage         # CI: TRX report and coverage
 ```
 
-### VSTest Flags That Will FAIL
-
-These are VSTest flags. They produce exit code 5 ("Zero tests ran") with MTP:
-
-| Purpose | Wrong (VSTest) | Correct (MTP) |
+| Purpose | VSTest form (fails with "Zero tests ran") | MTP form |
 |---|---|---|
+| Filter | `--filter "Category=X"` | `--treenode-filter "/*/*/*/*[Category=X]"` |
 | TRX report | `--logger "trx;LogFileName=results.trx"` | `--report-trx --report-trx-filename results.trx` |
-| Code coverage | `--collect:"XPlat Code Coverage"` | `--coverage` |
+| Coverage | `--collect:"XPlat Code Coverage"` | `--coverage` (`--coverage-output-format cobertura` for Cobertura) |
 
-## Writing Tests
+## Writing tests
 
-### Test Class Structure
+Name tests `Method_Scenario_ExpectedResult` and arrange, act, assert. Every assertion is awaited; an assertion without `await` never runs (analyzer TUnitAssertions0002 flags it).
 
 ```csharp
-using TUnit.Core;
-
-public class MyServiceTests
+public class OrderServiceTests
 {
     [Test]
-    public async Task DoSomething_WhenValid_ReturnsExpected()
+    public async Task Create_WithNoLines_ThrowsValidationException()
     {
-        // Arrange
-        var service = new MyService();
+        var service = new OrderService();
 
-        // Act
-        var result = service.DoSomething("input");
+        await Assert.That(() => service.Create(lines: [])).Throws<ValidationException>();
+    }
 
-        // Assert
-        await Assert.That(result).IsNotNull();
-        await Assert.That(result.Name).IsEqualTo("expected");
+    [Test]
+    [Arguments("abc", true)]
+    [Arguments("ab1", false)]
+    public async Task IsValidCode_ReturnsWhetherInputIsLettersOnly(string input, bool expected)
+    {
+        await Assert.That(CodeRules.IsValidCode(input)).IsEqualTo(expected);
     }
 }
 ```
 
-### Assertions — ALL Are Async
-
-TUnit assertions use `await Assert.That(...)`. Every assertion must be awaited:
+### Assertions
 
 ```csharp
-// Correct — async assertions
+await Assert.That(actual).IsEqualTo(expected);
 await Assert.That(result).IsNotNull();
-await Assert.That(result.Name).IsEqualTo("Test");
-await Assert.That(items).HasCount().EqualTo(3);
-await Assert.That(items).Contains("expected-item");
+await Assert.That(items).Count().IsEqualTo(3);
+await Assert.That(items).Contains("expected");
 await Assert.That(items).DoesNotContain("excluded");
-await Assert.That(action).ThrowsException().OfType<NotFoundException>();
+await Assert.That(items).IsEmpty();
+var order = await Assert.That(orders).HasSingleItem();
 
-// Wrong — xUnit/NUnit/MSTest patterns
-Assert.NotNull(result);            // xUnit
-Assert.AreEqual("Test", result);   // NUnit/MSTest
-Assert.Equal("Test", result);      // xUnit
-Assert.Throws<Exception>(() => {}); // xUnit sync
+var ex = await Assert.That(() => Parse("bad")).Throws<FormatException>();   // returns the exception
+await Assert.That(() => Run()).Throws<InvalidOperationException>().WithMessage("Operation failed");
+await Assert.That(() => Run()).ThrowsNothing();
 ```
 
-### Test Attributes
+`Throws<T>()` accepts `T` or a subclass; `ThrowsExactly<T>()` requires that exact type.
+
+### Data and lifecycle
 
 ```csharp
-[Test]                              // Standard test
-[Test, Skip("Reason")]              // Skip a test
+[Test, Skip("Reason")]                       // skipped test
+
+public static IEnumerable<(int, int)> Pairs() => [(1, 2), (2, 3)];
 
 [Test]
-[Arguments("input1", "expected1")]  // Parameterised test
-[Arguments("input2", "expected2")]
-public async Task MyTest(string input, string expected) { }
+[MethodDataSource(nameof(Pairs))]            // data from a method
+public async Task Increment_AddsOne(int input, int expected) { }
 
-[Before(Test)]                      // Runs before each test
-public async Task Setup() { }
-
-[After(Test)]                       // Runs after each test
-public async Task Teardown() { }
-
-[Before(Class)]                     // Runs once before all tests in class
-public static async Task ClassSetup() { }
-
-[After(Class)]                      // Runs once after all tests in class complete
-public static async Task ClassTeardown() { }
-
-[Before(Assembly)]                  // Runs once before any tests in the assembly
-public static async Task AssemblySetup() { }
-
-[After(Assembly)]                   // Runs once after all tests in the assembly complete
-public static async Task AssemblyTeardown() { }
+[Before(Test)]     public Task SetUp() { }                   // before each test
+[After(Test)]      public Task TearDown() { }                // after each test
+[Before(Class)]    public static Task ClassSetUp() { }       // once per class
+[After(Class)]     public static Task ClassTearDown() { }
+[Before(Assembly)] public static Task AssemblySetUp() { }    // once per test assembly
+[After(Assembly)]  public static Task AssemblyTearDown() { }
 ```
 
-### TUnit vs xUnit/NUnit Mapping
+Mark tests that share state `[NotInParallel]`; TUnit runs tests in parallel by default.
+
+### From xUnit, NUnit and MSTest
 
 | Concept | xUnit | NUnit | TUnit |
-|---------|-------|-------|-------|
-| Test method | `[Fact]` | `[Test]` | `[Test]` |
+|---|---|---|---|
+| Test | `[Fact]` | `[Test]` | `[Test]` |
 | Parameterised | `[Theory]` + `[InlineData]` | `[TestCase]` | `[Test]` + `[Arguments]` |
-| Setup | Constructor | `[SetUp]` | `[Before(Test)]` |
-| Teardown | `IDisposable` | `[TearDown]` | `[After(Test)]` |
-| Class setup | `IClassFixture<T>` | `[OneTimeSetUp]` | `[Before(Class)]` (static) |
-| Class teardown | `IDisposable` | `[OneTimeTearDown]` | `[After(Class)]` (static) |
-| Assembly setup | N/A (collection fixture) | `[SetUpFixture]` + `[OneTimeSetUp]` | `[Before(Assembly)]` (static) |
-| Assembly teardown | N/A (collection fixture) | `[SetUpFixture]` + `[OneTimeTearDown]` | `[After(Assembly)]` (static) |
-| Assert equal | `Assert.Equal(e, a)` | `Assert.AreEqual(e, a)` | `await Assert.That(a).IsEqualTo(e)` |
-| Assert throws | `Assert.Throws<T>()` | `Assert.Throws<T>()` | `await Assert.That(act).ThrowsException()` |
-| Assert null | `Assert.Null(x)` | `Assert.IsNull(x)` | `await Assert.That(x).IsNull()` |
-| Assert true | `Assert.True(x)` | `Assert.IsTrue(x)` | `await Assert.That(x).IsTrue()` |
-| Collection | `Assert.Contains(item, col)` | `CollectionAssert.Contains(col, item)` | `await Assert.That(col).Contains(item)` |
+| Per-test setup / teardown | constructor / `IDisposable` | `[SetUp]` / `[TearDown]` | `[Before(Test)]` / `[After(Test)]` |
+| Shared setup | `IClassFixture<T>` | `[OneTimeSetUp]` | static `[Before(Class)]` |
+| Equal | `Assert.Equal(e, a)` | `Assert.AreEqual(e, a)` | `await Assert.That(a).IsEqualTo(e)` |
+| Throws | `Assert.Throws<T>(...)` | `Assert.Throws<T>(...)` | `await Assert.That(...).Throws<T>()` |
 
-### Integration Tests with WebApplicationFactory
+## Integration tests with WebApplicationFactory
 
-When using `WebApplicationFactory`, remove `IHostedService` implementations that connect to real infrastructure:
+Replace hosted services and clients that reach real infrastructure:
 
 ```csharp
-public class ApiTestFactory : WebApplicationFactory<Program>
+public sealed class ApiFactory : WebApplicationFactory<Program>
 {
-    protected override void ConfigureWebHost(IWebHostBuilder builder)
-    {
+    protected override void ConfigureWebHost(IWebHostBuilder builder) =>
         builder.ConfigureServices(services =>
         {
-            // Remove hosted services that hit real infra
-            var descriptor = services.FirstOrDefault(
-                d => d.ServiceType == typeof(IHostedService)
-                  && d.ImplementationType == typeof(SomeInitializer));
-            if (descriptor != null)
-                services.Remove(descriptor);
+            services.RemoveAll<IHostedService>();
+            services.AddSingleton<IPaymentGateway, FakePaymentGateway>();
         });
-    }
 }
 ```
-
-## Common Agent Mistakes
-
-1. **Using `dotnet test --logger "trx"`** — VSTest syntax. Use `--report-trx` instead.
-2. **Writing `Assert.Equal()`** — xUnit. Use `await Assert.That(actual).IsEqualTo(expected)`.
-3. **Using `[Fact]` or `[Theory]`** — xUnit. Use `[Test]` and `[Arguments]`.
-4. **Using `[InlineData]`** — xUnit. Use `[Arguments]`.
-5. **Forgetting to `await` assertions** — TUnit assertions are async. Missing `await` means the assertion doesn't execute.
-6. **Setting `TestingPlatformDotnetTestSupport`** — Not needed in .NET 10 native MTP mode.
-7. **Using `IClassFixture<T>` or constructor injection** — xUnit. Use `[Before(Class)]` for one-time setup.
 
 ## References
 
-- TUnit documentation: https://tunit.dev/docs/intro
-- TUnit GitHub: https://github.com/thomhurst/TUnit
-- Microsoft Testing Platform: https://learn.microsoft.com/dotnet/core/testing/unit-testing-with-dotnet-test
+- [TUnit documentation](https://tunit.dev/docs/intro)
+- [Testing with `dotnet test` and Microsoft Testing Platform](https://learn.microsoft.com/dotnet/core/testing/unit-testing-with-dotnet-test)
