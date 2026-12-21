@@ -2,16 +2,27 @@
   {
     "name": "minimalapi",
     "repo": "TheSereyn/TheSereyn.Templates.MinimalApi",
-    "layers": ["dotnet", "minimalapi"]
+    "layers": [
+      "dotnet",
+      "web",
+      "minimalapi"
+    ]
   },
   {
     "name": "blazor",
     "repo": "TheSereyn/TheSereyn.Templates.Blazor",
-    "layers": ["dotnet", "blazor"]
+    "layers": [
+      "dotnet",
+      "web",
+      "blazor"
+    ]
   },
   {
     "name": "cli",
     "repo": "TheSereyn/TheSereyn.Templates.CLI",
-    "layers": ["dotnet", "cli"]
+    "layers": [
+      "dotnet",
+      "cli"
+    ]
   }
 ]
