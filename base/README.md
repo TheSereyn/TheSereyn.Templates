@@ -2,68 +2,59 @@
 
 {{DESCRIPTION}}
 
-> **Note:** This README is a starting point provided by the project template. Running `@workspace /project-setup` in Copilot Chat will collect your project details and rewrite this file as your project's own README. A manual setup section is provided below for environments where Copilot is unavailable.
+> **This README comes from the template.** Running `/setup` in Claude Code rewrites it as your project's own README.
 
 ## Getting Started
 
 ### Prerequisites
 
-This project uses a **Dev Container** for a consistent development environment. You need:
-
 - [Docker Desktop](https://www.docker.com/) or [Podman Desktop](https://podman.io/)
 - [VS Code](https://code.visualstudio.com/) with the [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
+- A Claude account for [Claude Code](https://code.claude.com/docs)
 
 ### First-Time Setup
 
-1. Install the prerequisites above on your local machine
-2. Click **"Use this template"** on GitHub, clone your new repository, and open it in VS Code
-3. When prompted, click **"Reopen in Container"** (or run `Dev Containers: Reopen in Container` from the command palette)
-4. Once the container is ready, run the **environment check** then **project setup**:
-   - Open Copilot Chat
-   - Type: `@workspace /environment-check` — verify the environment is healthy
-   - Type: `@workspace /project-setup` — configure your project identity, security baseline, license, and compliance
-5. Rename `.github/dependabot.yml.template` to `.github/dependabot.yml` and commit it, so that Dependabot keeps your dependencies and dev container up to date
+1. Click **"Use this template"** on GitHub, clone your new repository and open it in VS Code.
+2. When prompted, click **"Reopen in Container"**. The container installs the .NET SDK, Claude Code, the GitHub CLI and the MCP tools.
+3. In the container terminal, run `claude` and sign in. The sign-in is kept in a volume, so it survives container rebuilds.
+4. Approve the project's MCP servers (Microsoft Learn and NuGet) when Claude Code asks.
+5. Run `gh auth login` if the GitHub CLI is not signed in yet.
+6. In Claude Code, run **`/setup`**. It asks for the project name, namespace, description, author and licence; fills them in; rewrites this README; turns on Dependabot; records your stack and compliance frameworks in `AGENTS.md`; checks the environment; and can plan your first slice.
 
-### Manual Setup (Without Copilot)
+Until `/setup` has run, Claude Code reminds you about it at the start of each session.
 
-If GitHub Copilot is unavailable, the Dev Container still provides a complete .NET development environment. To set up the project manually:
+### Manual Setup (without Claude Code)
 
-1. Replace all placeholder tokens in project files:
-   - `{{PROJECT_NAME}}` → your project name
-   - `{{NAMESPACE}}` → your root namespace (e.g., `Acme.MyProject`)
-   - `{{DESCRIPTION}}` → a one-line project description
-   - In `LICENSE`: `{{YEAR}}` → current year, `{{AUTHOR}}` → author or organisation name
-2. Create your solution and project files:
-   ```bash
-   dotnet new sln -n {{PROJECT_NAME}}
-   ```
-3. Review the analyzer rules in `.editorconfig` and `Directory.Build.props`
-4. Review `.claude/skills/` for documented conventions and patterns
-5. Rename `.github/dependabot.yml.template` to `.github/dependabot.yml` and commit it, so that Dependabot keeps your dependencies and dev container up to date
+The dev container is a complete .NET environment without Claude Code. To set the project up by hand:
 
-### What's Included
+1. Replace the placeholder tokens in every file: `{{PROJECT_NAME}}` (project name), `{{NAMESPACE}}` (root namespace, for example `Acme.Orders`), `{{DESCRIPTION}}` (one line), and in `LICENSE` `{{YEAR}}` and `{{AUTHOR}}`.
+2. Create the solution: `dotnet new sln -n <ProjectName>`.
+3. Rename `.github/dependabot.yml.template` to `.github/dependabot.yml` and commit it, so Dependabot keeps your packages and dev container up to date.
+4. Read `AGENTS.md` for the development approach and standards, and `.claude/skills/` for the detailed guidance.
+
+## What's Included
 
 | Component | Description |
 |-----------|-------------|
 | **Dev Container** | .NET 11, Node 26, Claude Code, GitHub CLI, Azure CLI |
-| **MCP Servers** | Microsoft Learn, NuGet (`.mcp.json`) |
-| **Skills** | TUnit testing, security (modular skill tree), code analyzers |
-| **Code Quality** | Roslyn Analyzers, .editorconfig, nullable reference types |
+| **Agent instructions** | `AGENTS.md`: vertical slices, TDD, SOLID, loose Clean Architecture, code quality, security and ask-first rules |
+| **Skills** (`.claude/skills/`) | `/setup`, requirements gathering, slice planning, TDD, TUnit, code analyzers, release gate, security review (modular), compliance (GDPR, HIPAA, ISO 27001, PCI DSS, SOC 2) |
+| **MCP Servers** (`.mcp.json`) | Microsoft Learn, NuGet |
+| **Code Quality** | Roslyn analyzers (`latest-all`), `.editorconfig` style and naming rules, nullable reference types, warnings as errors |
+| **Testing** | TUnit on Microsoft Testing Platform |
+| **Dependencies** | Central package management, Dependabot configuration |
 
-### Development Workflow
+Optional: install the [Microsoft Docs plugin](https://github.com/microsoftdocs/mcp) for Claude Code for extra .NET and Azure documentation skills.
 
-Use the `requirements-gathering` skill to capture requirements, then implement in small vertical slices.
-
-For early-stage discovery, run `/requirements-interview` first (optional).
+## Development
 
 ```bash
-# Build the solution
-dotnet build
-
-# Run tests
-dotnet test
+dotnet build    # warnings are errors
+dotnet test     # TUnit on Microsoft Testing Platform
 ```
+
+Work in vertical slices: describe the feature to Claude Code, or run the `requirements-gathering` and `slice-planning` skills to plan it, then build it test-first. See `AGENTS.md`.
 
 ## License
 
-License is configured during first-time setup.
+The licence is chosen when you run `/setup`. Until then, `LICENSE` holds the MIT licence with placeholders.

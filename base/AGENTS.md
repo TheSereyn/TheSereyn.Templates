@@ -3,7 +3,13 @@
 {{DESCRIPTION}}
 
 - **Root namespace:** `{{NAMESPACE}}`
-- **Stack:** C# on .NET 11 by default. Follow this project's own choices where it records different ones.
+
+## Project profile
+
+`/setup` fills this section; update it when the stack or obligations change.
+
+- **Stack:** not recorded yet (default: C# on .NET 11, the template's dev container).
+- **Compliance frameworks:** not recorded yet. Apply only the compliance skills for frameworks listed here.
 
 ## How we work
 
@@ -88,4 +94,4 @@ Skills live in `.claude/skills/`. Reach for them by name:
 - **Building:** `tdd`, `tunit-testing`, `code-analyzers`.
 - **Releasing:** `release-gate` (open bugs, deep security and code review, fix-or-ship decision).
 - **Security** (entry point `security-review-core`): `security-sources`, `owasp-secure-code-review`, `csharp-codeql-cwe`, `secrets-and-configuration`, `data-access-and-validation`, `serialization-file-upload-and-deserialization`, `supply-chain-and-dependencies`, `ci-cd-ssdf-security`, `security-register`.
-- **Compliance** (only for frameworks the project has adopted): `compliance-gdpr`, `compliance-hipaa`, `compliance-iso27001`, `compliance-pcidss`, `compliance-soc2`.
+- **Compliance** (only for the frameworks in [Project profile](#project-profile)): `compliance-gdpr`, `compliance-hipaa`, `compliance-iso27001`, `compliance-pcidss`, `compliance-soc2`.
