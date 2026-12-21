@@ -1,0 +1,37 @@
+# Rename this file to dependabot.yml to turn on weekly version updates.
+# Labels are left at Dependabot's defaults, which it creates in the repository.
+version: 2
+
+updates:
+  # The FROM line in .devcontainer/Dockerfile
+  - package-ecosystem: "docker"
+    directory: "/.devcontainer"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    commit-message:
+      prefix: "chore(deps)"
+
+  # Finds nothing until you add a workflow
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      actions:
+        update-types: ["minor", "patch"]
+
+  # Dev container features
+  - package-ecosystem: "devcontainers"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      features:
+        update-types: ["minor", "patch"]

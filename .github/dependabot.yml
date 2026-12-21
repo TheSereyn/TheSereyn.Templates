@@ -1,12 +1,116 @@
+# Version updates for this repository and the template sources in layers/.
+# Dependabot reads this file from main only. It opens its pull requests into dev.
 version: 2
+
+multi-ecosystem-groups:
+  # The SDK image and global.json must move together: the global.json pin must
+  # never be ahead of the SDK in the dev container.
+  # target-branch and commit-message are only valid here, not on the members.
+  dotnet:
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    target-branch: "dev"
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "chore(deps)"
+
 updates:
+  # Both FROM lines in each Dockerfile: the .NET SDK and the dev container image
+  - package-ecosystem: "docker"
+    directories:
+      - "/.devcontainer"
+      - "/layers/dotnet/.devcontainer"
+    patterns: ["*"]
+    multi-ecosystem-group: "dotnet"
+    ignore:
+      # A new .NET major is a deliberate upgrade
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  # The base image FROM line in the universal layer
+  - package-ecosystem: "docker"
+    directory: "/layers/universal/.devcontainer"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    target-branch: "dev"
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "chore(deps)"
+
+  # global.json
+  - package-ecosystem: "dotnet-sdk"
+    directory: "/layers/dotnet"
+    patterns: ["*"]
+    multi-ecosystem-group: "dotnet"
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
       day: "monday"
+    target-branch: "dev"
     labels:
       - "dependencies"
-      - "github-actions"
     commit-message:
       prefix: "chore(deps)"
+    groups:
+      actions:
+        update-types: ["minor", "patch"]
+
+  # Dev container features and the workspace lockfile
+  - package-ecosystem: "devcontainers"
+    directories:
+      - "/"
+      - "/layers/*"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    target-branch: "dev"
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      features:
+        update-types: ["minor", "patch"]
+      # One pull request per feature, so the layers stay in sync
+      features-major:
+        group-by: "dependency-name"
+        update-types: ["major"]
+
+  # .config/dotnet-tools.json
+  - package-ecosystem: "nuget"
+    directory: "/layers/dotnet/.devcontainer"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    target-branch: "dev"
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      dotnet-tools:
+        update-types: ["minor", "patch"]
+
+  # package.json
+  - package-ecosystem: "npm"
+    directory: "/layers/blazor/.devcontainer"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    target-branch: "dev"
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      npm-tools:
+        update-types: ["minor", "patch"]

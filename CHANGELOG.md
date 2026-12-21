@@ -7,6 +7,63 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-21
+
+### Breaking — Claude-first templates
+The templates now target Claude Code instead of Squad and GitHub Copilot. Projects already created from a template are not affected.
+- **Removed:** Squad (`.squad/`, agents and workflows), Spec Kit (Python, uv, `specify`), the Copilot instructions, prompts and MCP config, and StyleCop. Naming and spacing rules moved into `.editorconfig` as build warnings
+- **Skills** live in `.claude/skills/`. Reworked for the new setup, plus new `release-gate`, `http-api` and `setup` skills
+- **`AGENTS.md`** replaces `copilot-instructions.md`, with an `AGENTS.append.md` section from each layer
+- **`.mcp.json`** configures the Microsoft Learn and NuGet MCP servers, and `.claude/settings.json` sets permissions and a first-run hook
+- **Claude Code in the dev container**, with its config kept in a named volume
+- **`/setup`** fills in the project name, profile and README on first run
+- **The workspace itself** gets the same setup: Claude Code in its dev container, the repository rules in `AGENTS.md`, `.claude/settings.json` deny rules for pushing to `main`, tagging and running workflows, and the Microsoft Learn MCP server in `.mcp.json`
+
+### Added
+- **TheSereyn.Templates.Universal**, a new language-neutral template built from the universal layer alone: a small `devcontainers/base:noble` dev container, and a `/setup` step that adds dev container features for your languages (Python, Node, Go, Java, Rust, .NET) or switches to the full universal image. `verify-devcontainers.sh` has a `universal` target, and every target now fails on `gh` older than 2.94 or a plugin in `enabledPlugins` that did not install
+- `verify-devcontainers.sh` — builds and starts the workspace and template dev containers, then checks the SDK, throwaway `dotnet new` builds and vulnerable packages inside them. Runs locally on Docker or Podman, and on pull requests that touch the dev containers or templates
+- **Dependabot tracks every dev container, SDK and tool manifest** in this repository, including the template sources in `layers/`. The .NET images and `global.json` move in one pull request, and new .NET majors are ignored
+- `.github/dependabot.yml.template` in every template — rename it to `dependabot.yml` in a new project to turn on weekly updates
+
+### Changed
+- **Templates are composed from ordered layers** — `base/` and `overlays/` became `layers/<name>/`, and each template lists its layers in `templates.json`. Appends now stack from layer to layer, and a new `NAME.merge.json` rule deep-merges JSON, which replaces Blazor's full copy of `devcontainer.json`. `validate.sh` fails on unapplied append or merge files and on merge files with no target, `tests/compose.test.sh` tests the rules, and `scripts/compare-output.sh` lists the output changes against another ref
+- **A `web` layer shared by MinimalApi and Blazor** holds the Web API section of `AGENTS.md` and the `http-api`, `aspnetcore-api-security`, `browser-security-headers` and `dotnet-authn-authz` skills. The CLI template no longer ships the three web security skills
+- **A `universal` layer under every template** holds the language-neutral `AGENTS.md`, a small `mcr.microsoft.com/devcontainers/base:noble` dev container, the compliance and `security-register` skills, the setup hook and the shared Claude Code settings. The .NET layer appends its own `AGENTS.md` section, replaces the Dockerfile and merges its features, extensions, ports and permissions
+- **`CODING_STANDARDS.md`** in every template holds the code-quality rules: language-neutral principles that choose patterns on a sliding scale, then a section from each layer (.NET, Web API, Blazor, CLI). `AGENTS.md` is shorter and links to it
+- **Dev container setup runs in steps:** `post-create.sh` runs the shared setup, then each layer's script in `.devcontainer/post-create.d/` in name order. `post-create-shared.sh` is gone
+- **Matt Pocock's skills are the shared workflow.** Every template enables `mattpocock-skills@claude-plugins-official` in `.claude/settings.json`, and `post-create.sh` installs each enabled plugin at project scope. The official marketplace pins mattpocock/skills at `49dd158` (v1.3.1), and updates arrive when Anthropic moves that pin. `docs/agents/issue-tracker.md`, `domain.md` and `triage-labels.md` come pre-filled for GitHub, and `AGENTS.md` carries the matching `## Agent skills` block. `GLOSSARY.md` and `docs/adr/` are created on first use. How we work is now grill-with-docs, to-spec, to-tickets, implement, pr and retro. `/setup` creates the triage and `wayfinder:*` labels, and `release-gate` runs `mattpocock-skills:code-review` from the last release tag
+- **`security-review-core`, `owasp-secure-code-review` and `ci-cd-ssdf-security` are language-neutral** and live in the universal layer. Their .NET examples moved into a new `dotnet-security-review` skill in the .NET layer
+- **`/setup` is composed from step files.** A short `SKILL.md` runs the files in `.claude/skills/setup/steps/` in name order, and layers contribute their own (the .NET layer adds `30-dotnet.md` for the namespace, solution and SDK checks). Steps keep a setup report that the last one prints
+- **No default licence.** Templates ship no `LICENSE`. `/setup` asks for one with nothing preselected: MIT, Apache-2.0, proprietary, or any licence GitHub knows (`gh api licenses/<key>`)
+- **Minimal READMEs** for each template, which `/setup` rewrites as the project's own
+- **Workspace dev container moved to .NET 11** — `11.0-resolute` (Ubuntu 26.04) pinned by digest in a Dockerfile, with Node 26 LTS on the `node:2` feature
+- **Templates moved to .NET 11** — `net11.0`, SDK 11.0.101 or later, and the same digest-pinned `11.0-resolute` (Ubuntu 26.04) image as the workspace, with Node 26 LTS
+- **The .NET SDK is copied from the official `dotnet/sdk` image** into the workspace and template dev containers, so security releases do not wait for the dev container image
+- **Dev container tool versions moved into manifests** — `.devcontainer/.config/dotnet-tools.json` and, for Blazor, `.devcontainer/package.json`. Rebuilding the container moves installed tools to the pinned versions
+- Dev container tools updated: NuGet MCP server 1.4.23, Playwright 1.66.1 and Playwright CLI 0.1.27
+- An unreachable vulnerability feed (NU1900) no longer fails a build. Vulnerable packages still do
+- `verify-devcontainers.sh` also fails when an installed tool differs from its manifest
+- `.editorconfig` in every template — nine style and design rules that the SDK's starter `Program.cs` breaks are now suggestions in `Program.cs`. CA5394 (insecure `Random`) stays an error, so the sample weather code still has to be removed
+
+### Fixed
+- `validate.sh` checks JSON with `jq` instead of Python, so it also passes inside the workspace dev container, whose Python has no `json` module
+
+### Removed
+- **The Azure CLI feature and the Azure MCP Server extension** from the .NET dev containers. Add them per project when needed
+- **The Playwright VS Code extension** from the Blazor dev container. Browser checks use the Playwright CLI and its Claude Code skill
+- `requirements-gathering` skill — replaced by the plugin's `grill-with-docs`, `to-spec`, `to-tickets` and `tdd`
+- `--userns=keep-id` from the workspace dev container — Docker rejects it, and the Dev Container CLI adds it on Podman
+
+## [0.5.1] - 2026-06-22
+
+### Added
+- `devcontainer-runtime-setup` skill — detects Docker or Podman
+
+### Changed
+- Simplified the shared dev container bootstrap
+- `hire-security-architect` prompt replaced by `security-compliance-review`
+- Prompts use `agent` in place of the deprecated `mode`
+
 ## [0.5.0] - 2026-04-14
 
 ### Added
