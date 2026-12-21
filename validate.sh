@@ -62,11 +62,13 @@ for entry in "${ENTRIES[@]}"; do
 done
 [ "$FAILED" -eq 0 ] || exit 1
 
-# A skill in more than one layer is replaced by the higher one in a template
-# that stacks both. That is rarely intended, so warn.
+# A skill (a folder with SKILL.md) in more than one layer is replaced by the
+# higher one in a template that stacks both. That is rarely intended, so warn.
+# A layer may still add other files to a lower layer's skill, such as a step
+# file in setup/steps/.
 SKILL_CLASH=0
-for skill in $(find layers/*/.claude/skills -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | sort | uniq -d); do
-  echo "::warning::skill $skill is in more than one layer: $(find layers/*/.claude/skills -mindepth 1 -maxdepth 1 -type d -name "$skill" | paste -sd ' ')"
+for skill in $(find layers/*/.claude/skills -mindepth 2 -maxdepth 2 -name SKILL.md -printf '%h\n' 2>/dev/null | xargs -rn1 basename | sort | uniq -d); do
+  echo "::warning::skill $skill is in more than one layer: $(find layers/*/.claude/skills -mindepth 2 -maxdepth 2 -path "*/$skill/SKILL.md" | paste -sd ' ')"
   SKILL_CLASH=1
 done
 if [ "$SKILL_CLASH" -eq 0 ]; then

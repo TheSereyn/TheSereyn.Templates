@@ -239,6 +239,25 @@ test_validate_fails_on_invalid_json() {
   assert_log validate "bad.json"
 }
 
+test_validate_warns_when_two_layers_ship_the_same_skill() {
+  valid_layers
+  write layers/one/.claude/skills/demo/SKILL.md "one"
+  write layers/two/.claude/skills/demo/SKILL.md "two"
+  demo_template one two
+  validate || { cat "$WS/validate.log"; fail "validate failed"; }
+  assert_log validate "::warning::skill demo is in more than one layer"
+}
+
+test_validate_allows_a_layer_to_add_files_to_another_layers_skill() {
+  valid_layers
+  write layers/one/.claude/skills/setup/SKILL.md "core"
+  write layers/two/.claude/skills/setup/steps/30-two.md "step"
+  demo_template one two
+  validate || { cat "$WS/validate.log"; fail "validate failed"; }
+  if grep -q "::warning::skill" "$WS/validate.log"; then fail "unexpected skill warning"; fi
+  assert_file "$OUT/.claude/skills/setup/steps/30-two.md" "step"
+}
+
 # ── Runner ───────────────────────────────────────────────────────────────────
 
 run() {

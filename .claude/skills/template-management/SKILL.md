@@ -44,6 +44,14 @@ Within one layer, plain files are copied before appends and merges run.
 | Extra keys or array items for a JSON file a lower layer owns | `NAME.merge.json` in the higher layer |
 
 Keep a skill in exactly one layer. `validate.sh` warns when two layers ship
+
+### Extension points
+
+Some files are built from pieces that layers add, using the add rule alone:
+
+- **`/setup` steps** — `.claude/skills/setup/SKILL.md` (universal) runs every file in `.claude/skills/setup/steps/` in name order. A layer adds a step by adding a file there, numbered to fall in the right place (for example `layers/dotnet/.claude/skills/setup/steps/30-dotnet.md`). The universal steps are `10-identity`, `20-stack`, `40-compliance`, `50-github`, `80-readme` and `90-check-and-commit`.
+- **Dev container setup** — `.devcontainer/post-create.sh` (universal) runs the shared setup, installs the plugins in `enabledPlugins`, then runs each `.devcontainer/post-create.d/*.sh` in name order (for example `20-dotnet.sh`, `50-playwright.sh`).
+- **Plugins** — a layer enables a plugin by adding it to `enabledPlugins` in `.claude/settings.merge.json`. `post-create.sh` installs it.
 the same skill.
 
 ## Compose Process

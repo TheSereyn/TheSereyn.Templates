@@ -6,58 +6,24 @@
 
 > **This README comes from the template.** Running `/setup` in Claude Code rewrites it as your project's own README.
 
-## Getting Started
+## Getting started
 
-### Prerequisites
+1. Click **Use this template** on GitHub, clone your new repository and open it in VS Code with the Dev Containers extension (Docker or Podman).
+2. **Reopen in Container.** The container installs the .NET SDK, Claude Code, the GitHub CLI, the MCP tools and Matt Pocock's skills plugin.
+3. In the container terminal, run `claude` and sign in, then run `gh auth login` if the GitHub CLI is not signed in.
+4. In Claude Code, run **`/setup`**. It names the project, asks which licence to use (there is no default), records the stack and compliance frameworks, rewrites this README and checks the environment. Until it has run, Claude Code reminds you at the start of each session.
 
-- [Docker Desktop](https://www.docker.com/) or [Podman Desktop](https://podman.io/)
-- [VS Code](https://code.visualstudio.com/) with the [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
-- A Claude account for [Claude Code](https://code.claude.com/docs)
+### Manual setup (without Claude Code)
 
-### First-Time Setup
+1. Replace the placeholder tokens in every file: `{{PROJECT_NAME}}`, `{{NAMESPACE}}` (root namespace, for example `Acme.Orders`) and `{{DESCRIPTION}}`.
+2. Add a `LICENSE` file. The template ships none, so nothing is licensed until you choose.
+3. Create the solution: `dotnet new sln -n <ProjectName>`.
+4. Rename `.github/dependabot.yml.template` to `.github/dependabot.yml`.
+5. Read `AGENTS.md` and `CODING_STANDARDS.md` for the approach and standards.
 
-1. Click **"Use this template"** on GitHub, clone your new repository and open it in VS Code.
-2. When prompted, click **"Reopen in Container"**. The container installs the .NET SDK, Claude Code, the GitHub CLI and the MCP tools.
-3. In the container terminal, run `claude` and sign in. The sign-in is kept in a volume, so it survives container rebuilds.
-4. Approve the project's MCP servers (Microsoft Learn and NuGet) when Claude Code asks.
-5. Run `gh auth login` if the GitHub CLI is not signed in yet.
-6. In Claude Code, run **`/setup`**. It asks for the project name, namespace, description, author and licence; fills them in; rewrites this README; turns on Dependabot; records your stack and compliance frameworks in `AGENTS.md`; checks the environment; and can plan your first slice.
+## What's included
 
-Until `/setup` has run, Claude Code reminds you about it at the start of each session.
-
-### Manual Setup (without Claude Code)
-
-The dev container is a complete .NET environment without Claude Code. To set the project up by hand:
-
-1. Replace the placeholder tokens in every file: `{{PROJECT_NAME}}` (project name), `{{NAMESPACE}}` (root namespace, for example `Acme.Orders`), `{{DESCRIPTION}}` (one line), and in `LICENSE` `{{YEAR}}` and `{{AUTHOR}}`.
-2. Create the solution: `dotnet new sln -n <ProjectName>`.
-3. Rename `.github/dependabot.yml.template` to `.github/dependabot.yml` and commit it, so Dependabot keeps your packages and dev container up to date.
-4. Read `AGENTS.md` for the development approach and standards, and `.claude/skills/` for the detailed guidance.
-
-## What's Included
-
-| Component | Description |
-|-----------|-------------|
-| **Dev Container** | .NET 11, Node 26, Claude Code, GitHub CLI, Azure CLI |
-| **Agent instructions** | `AGENTS.md`: vertical slices, TDD, SOLID, loose Clean Architecture, code quality, security and ask-first rules |
-| **Workflow** | [Matt Pocock's skills](https://github.com/mattpocock/skills) plugin, installed by the dev container: grill-with-docs, to-spec, to-tickets, implement, TDD, code review |
-| **Skills** (`.claude/skills/`) | `/setup`, TUnit, code analyzers, release gate, security review (modular), compliance (GDPR, HIPAA, ISO 27001, PCI DSS, SOC 2), HTTP API, web security |
-| **MCP Servers** (`.mcp.json`) | Microsoft Learn, NuGet |
-| **Code Quality** | Roslyn analyzers (`latest-all`), `.editorconfig` style and naming rules, nullable reference types, warnings as errors |
-| **Testing** | TUnit on Microsoft Testing Platform |
-| **Dependencies** | Central package management, Dependabot configuration |
-
-Optional: install the [Microsoft Docs plugin](https://github.com/microsoftdocs/mcp) for Claude Code for extra .NET and Azure documentation skills.
-
-## Development
-
-```bash
-dotnet build    # warnings are errors
-dotnet test     # TUnit on Microsoft Testing Platform
-dotnet run --project src/<Project>.Api
-```
-
-Work in vertical slices: shape the idea with `/grill-with-docs`, turn it into a spec and tickets with `/to-spec` and `/to-tickets`, then build each ticket test-first with `/implement`. See How we work in `AGENTS.md`.
+.NET 11 with analyzers and TUnit, `AGENTS.md` and `CODING_STANDARDS.md`, Claude Code skills in `.claude/skills/` (setup, release gate, security review, compliance, HTTP API and web security), Matt Pocock's skills for the workflow, and the Microsoft Learn and NuGet MCP servers.
 
 ## Architecture
 
@@ -72,9 +38,3 @@ src/
 └── <Project>.Contracts/    # Request/response records shared with clients
 tests/
 ```
-
-Endpoints follow REPR with RFC 9457 Problem Details, URL versioning and cursor pagination (the `http-api` skill).
-
-## License
-
-The licence is chosen when you run `/setup`. Until then, `LICENSE` holds the MIT licence with placeholders.
