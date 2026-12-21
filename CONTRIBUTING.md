@@ -83,7 +83,6 @@ For changes to the dev containers or shared build settings, also run
 
 - Do not edit files in `output/` — they are build artifacts
 - Commit messages: use conventional commits style (`fix:`, `feat:`, `chore:`, `docs:`)
-- Include Co-authored-by trailer for Copilot-assisted commits
 
 ## Branch Strategy
 
@@ -99,10 +98,9 @@ For changes to the dev containers or shared build settings, also run
 
 1. Create `overlays/<template-name>/` directory
 2. Add template-specific files and overrides
-3. Add the template to `templates.json` at the repo root (overlay name and downstream repo)
-4. Add the template to the workflow matrix in `.github/workflows/compose-and-publish.yml`
-5. Create the downstream repository at `TheSereyn/TheSereyn.Templates.<TemplateName>`
-6. Add `TEMPLATE_PUSH_TOKEN` to repository secrets (see `docs/setup/workflow-secrets.md`)
+3. Add the template to `templates.json` at the repo root (overlay name and downstream repo). `compose.sh`, `validate.sh` and the publish workflow matrix all read this file, so the workflow needs no edit.
+4. Create the downstream repository at `TheSereyn/TheSereyn.Templates.<TemplateName>`
+5. Add `TEMPLATE_PUSH_TOKEN` to repository secrets (see `docs/setup/workflow-secrets.md`)
 
 ## Release Process
 
