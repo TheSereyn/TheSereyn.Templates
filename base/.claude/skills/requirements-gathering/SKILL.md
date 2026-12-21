@@ -27,7 +27,7 @@ This interview is a **discovery tool**, not a mandatory step. Use it when:
 
 ## Context Loading
 
-At the start of every requirements session, read the project's `.github/copilot-instructions.md` to understand established coding standards, architecture preferences, and technology choices. Don't re-ask things already decided there — reference those decisions and probe for project-specific details.
+At the start of every requirements session, read the project's `AGENTS.md` to understand established coding standards, architecture preferences, and technology choices. Don't re-ask things already decided there — reference those decisions and probe for project-specific details.
 
 ---
 
@@ -193,7 +193,7 @@ status: draft
 - Only include sections with captured content. Omit empty sections.
 - Each functional requirement must have an explicit acceptance criterion.
 - Tag each requirement with MoSCoW priority: **Must** / **Should** / **Could** / **Won't**.
-- Cross-reference `copilot-instructions.md` for established decisions.
+- Cross-reference `AGENTS.md` for established decisions.
 - End with an Open Questions section for anything needing resolution.
 
 ---
