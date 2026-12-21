@@ -10,8 +10,13 @@ description: "How to manage TheSereyn.Templates: layers, the compose rules, addi
 Each template is an ordered list of layers in `templates.json`:
 
 ```json
-{ "name": "blazor", "repo": "TheSereyn/TheSereyn.Templates.Blazor", "layers": ["dotnet", "blazor"] }
+{ "name": "blazor", "repo": "TheSereyn/TheSereyn.Templates.Blazor", "layers": ["universal", "dotnet", "web", "blazor"] }
 ```
+
+`universal` is the bottom layer of every template: it holds `AGENTS.md`,
+`CODING_STANDARDS.md`, the dev container, `/setup` and the settings that
+the other layers append to, merge into or add to. The Universal template is
+`universal` alone.
 
 Each layer is a folder, `layers/<layer>/`, that holds only what it adds. A
 layer used by several templates is written once, so nothing is copied
@@ -22,14 +27,18 @@ between templates.
 1. **Add or replace** — a file at a new path is added; a file at a path a
    lower layer already filled replaces it.
 2. **Append** — `NAME.append.md` is appended to `NAME.md`, after a blank
-   line. Appends stack: with layers `dotnet, web, blazor`, `AGENTS.md` is
-   dotnet's, then web's append, then blazor's. With no `NAME.md` below it,
+   line. Appends stack: with layers `universal, dotnet, web, blazor`,
+   `AGENTS.md` is universal's, then the dotnet, web and blazor appends. With no `NAME.md` below it,
    the file becomes `NAME.md`.
 3. **JSON merge** — `NAME.merge.json` is deep-merged into `NAME.json` with
-   jq. Objects merge key by key, arrays are joined with duplicates removed,
+   jq. Objects merge key by key, arrays are joined (an item already in the
+   lower array is not added again, and the lower array is kept as it is),
    and any other value replaces the one below. `NAME.json` must exist in
    the same or a lower layer. Use it for `devcontainer.json` (extensions,
    ports, features) and `.claude/settings.json` (permissions, plugins).
+   Dependabot reads only `devcontainer.json`, so it does not update a
+   feature pinned in a merge file (the Azure CLI feature in `layers/dotnet`).
+   Check those by hand when bumping features.
 
 Within one layer, plain files are copied before appends and merges run.
 
@@ -37,6 +46,7 @@ Within one layer, plain files are copied before appends and merges run.
 
 | Used by | Location |
 |---------|----------|
+| Every template | `layers/universal/` |
 | Every template on the same stack | the lowest shared layer (for example `layers/dotnet/`) |
 | Some templates (for example the web ones) | a shared layer they all list (for example `layers/web/`) |
 | One template | its own leaf layer (`layers/<template>/`) |
@@ -44,15 +54,15 @@ Within one layer, plain files are copied before appends and merges run.
 | Extra keys or array items for a JSON file a lower layer owns | `NAME.merge.json` in the higher layer |
 
 Keep a skill in exactly one layer. `validate.sh` warns when two layers ship
+the same skill.
 
 ### Extension points
 
 Some files are built from pieces that layers add, using the add rule alone:
 
-- **`/setup` steps** — `.claude/skills/setup/SKILL.md` (universal) runs every file in `.claude/skills/setup/steps/` in name order. A layer adds a step by adding a file there, numbered to fall in the right place (for example `layers/dotnet/.claude/skills/setup/steps/30-dotnet.md`). The universal steps are `10-identity`, `20-stack`, `40-compliance`, `50-github`, `80-readme` and `90-check-and-commit`.
+- **`/setup` steps** — `.claude/skills/setup/SKILL.md` (universal) runs every file in `.claude/skills/setup/steps/` in name order. A layer adds a step by adding a file there, numbered to fall in the right place (for example `layers/dotnet/.claude/skills/setup/steps/30-dotnet.md`). The universal steps are `10-identity`, `20-stack`, `25-languages` (only when no language layer set up the container), `40-compliance`, `50-github`, `80-readme` and `90-check-and-commit`.
 - **Dev container setup** — `.devcontainer/post-create.sh` (universal) runs the shared setup, installs the plugins in `enabledPlugins`, then runs each `.devcontainer/post-create.d/*.sh` in name order (for example `20-dotnet.sh`, `50-playwright.sh`).
 - **Plugins** — a layer enables a plugin by adding it to `enabledPlugins` in `.claude/settings.merge.json`. `post-create.sh` installs it.
-the same skill.
 
 ## Compose Process
 

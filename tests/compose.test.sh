@@ -156,6 +156,15 @@ test_merge_json_stacks_across_layers() {
   assert_json "$OUT/a.json" '{"list": [1, 2, 3]}'
 }
 
+test_merge_json_keeps_repeats_already_in_the_lower_array() {
+  write layers/one/a.json '{"runArgs": ["--cap-add", "SYS_PTRACE", "--cap-add", "NET_ADMIN"]}'
+  write layers/two/a.merge.json '{"runArgs": ["--init", "--init", "NET_ADMIN"]}'
+  demo_template one two
+  compose || fail "compose failed"
+  [[ "$(jq -c .runArgs "$WS/$OUT/a.json")" == '["--cap-add","SYS_PTRACE","--cap-add","NET_ADMIN","--init"]' ]] \
+    || fail "runArgs: $(jq -c .runArgs "$WS/$OUT/a.json")"
+}
+
 test_merge_json_without_a_target_fails() {
   write layers/one/keep.txt "one"
   write layers/two/a.merge.json '{"x": 1}'
@@ -177,6 +186,13 @@ test_only_composes_the_named_template() {
   compose --only b || fail "compose failed"
   assert_missing "output/A"
   assert_file "output/B/keep.txt" "one"
+}
+
+test_only_with_an_unknown_template_fails() {
+  write layers/one/keep.txt "one"
+  demo_template one
+  if compose --only nosuch; then fail "compose should fail"; fi
+  assert_log compose "nosuch"
 }
 
 test_recompose_removes_stale_files_but_keeps_git() {
@@ -229,6 +245,14 @@ test_validate_fails_when_a_merge_file_has_no_target_below_it() {
   demo_template one two
   if validate --no-compose; then fail "validate should fail"; fi
   assert_log validate "a.merge.json"
+}
+
+test_validate_annotates_a_merge_file_with_no_target_before_composing() {
+  valid_layers
+  write layers/two/a.merge.json '{"x": 1}'
+  demo_template one two
+  if validate; then fail "validate should fail"; fi
+  assert_log validate "::error::layers/two/a.merge.json"
 }
 
 test_validate_fails_on_invalid_json() {

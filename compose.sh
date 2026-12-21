@@ -19,8 +19,8 @@ set -euo pipefail
 #   2. Append: NAME.append.md is appended to NAME.md (after a blank line), so
 #      appends stack from layer to layer. With no NAME.md it becomes NAME.md.
 #   3. JSON merge: NAME.merge.json is deep-merged into NAME.json. Objects merge
-#      key by key, arrays are joined with duplicates removed, and any other value
-#      replaces the one below it. NAME.json must come from this or a lower layer.
+#      key by key, arrays are joined (an item already there is not added again),
+#      and any other value replaces the one below it. NAME.json must come from this or a lower layer.
 #
 # Usage:
 #   ./compose.sh                   Compose all templates
@@ -61,15 +61,17 @@ while [[ $# -gt 0 ]]; do
 done
 
 # Deep merge used for NAME.merge.json: $base * $add, except that arrays are
-# joined (base first) with duplicates removed instead of replaced.
+# joined instead of replaced: each item of the higher array is appended unless
+# it is already there. The lower array is kept exactly, repeats included, so
+# arrays such as runArgs ("--cap-add", X, "--cap-add", Y) survive. Write a flag and
+# its value as one item ("--cap-add=X") in a higher layer, so neither is dropped.
 # shellcheck disable=SC2016 # jq program, not shell
 JQ_MERGE='
-  def dedupe: reduce .[] as $x ([]; if any(.[]; . == $x) then . else . + [$x] end);
   def merge($a; $b):
     if ($a | type) == "object" and ($b | type) == "object" then
       reduce ($b | keys_unsorted[]) as $k ($a; .[$k] = merge($a[$k]; $b[$k]))
     elif ($a | type) == "array" and ($b | type) == "array" then
-      $a + $b | dedupe
+      reduce $b[] as $x ($a; if any(.[]; . == $x) then . else . + [$x] end)
     else $b end;
   merge($base; $add)'
 
@@ -162,6 +164,7 @@ compose_template() {
 echo "TheSereyn.Templates — Compose"
 echo ""
 
+MATCHED=0
 for entry in "${TEMPLATES[@]}"; do
   read -r -a fields <<< "$entry"
   name="${fields[0]}"
@@ -171,6 +174,12 @@ for entry in "${TEMPLATES[@]}"; do
     continue
   fi
   compose_template "${fields[@]}"
+  MATCHED=$((MATCHED + 1))
 done
+
+if [[ "$MATCHED" -eq 0 ]]; then
+  echo "Error: no template in templates.json matches '${ONLY_TEMPLATE}'" >&2
+  exit 1
+fi
 
 echo "All templates composed successfully."

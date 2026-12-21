@@ -8,10 +8,6 @@
 # Match the implicit Bash shell used by the GitHub Actions workflow.
 set -e
 
-if [[ "${1:-}" != "--no-compose" ]]; then
-  bash compose.sh
-fi
-
 FAILED=0
 
 # Every merge file needs a target in its own layer or one below it, in every
@@ -35,6 +31,13 @@ while IFS=$'\t' read -r name layers; do
     done < <(find "$layer_dir" -name '*.merge.json' -print0)
   done
 done < <(jq -r '.[] | [.name, (.layers | join(" "))] | @tsv' templates.json)
+
+# Stop before composing, which would fail on the same files with a plainer error.
+[ "$FAILED" -eq 0 ] || exit 1
+
+if [[ "${1:-}" != "--no-compose" ]]; then
+  bash compose.sh
+fi
 
 # Validate template outputs.
 mapfile -t ENTRIES < <(jq -r '.[] | "\(.name):\(.repo | split("/") | last)"' templates.json)

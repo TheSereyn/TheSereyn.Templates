@@ -8,7 +8,7 @@ Run each check, add it to the setup report, then show the whole report as a tabl
 |-------|---------|-------------|
 | Build and test | the build and test commands in `AGENTS.md`, unless a stack step already added them to the report | No errors. A project with no code yet may only warn that there is nothing to build; that is expected |
 | GitHub CLI | `gh auth status` | Signed in; otherwise the fix is `gh auth login` |
-| Claude Code sign-in | `echo "$CLAUDE_CONFIG_DIR"` | It prints `/home/vscode/.claude`, the volume that keeps the sign-in across rebuilds |
+| Claude Code sign-in | `echo "$CLAUDE_CONFIG_DIR"` | It prints the `target` of the `claude-code-config` mount in `.devcontainer/devcontainer.json` (`/home/vscode/.claude`, or `/home/codespace/.claude` with the universal image), the volume that keeps the sign-in across rebuilds |
 | Plugins | `claude plugin list` | `mattpocock-skills` is installed and enabled; otherwise the fix is `claude plugin install mattpocock-skills@claude-plugins-official --scope project` |
 
 Done when every check has a result. A failing check is reported with its fix; it does not stop setup.

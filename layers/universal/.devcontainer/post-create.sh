@@ -35,7 +35,13 @@ fi
 # install does not stop the container: the message says how to retry.
 echo "--> Installing Claude Code plugins"
 WORKSPACE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-mapfile -t PLUGINS < <(jq -r '.enabledPlugins // {} | to_entries[] | select(.value == true) | .key' "$WORKSPACE_DIR/.claude/settings.json")
+SETTINGS="$WORKSPACE_DIR/.claude/settings.json"
+mapfile -t PLUGINS < <(jq -r '.enabledPlugins // {} | to_entries[] | select(.value == true) | .key' "$SETTINGS")
+# A project-scope install records the plugin in .claude/settings.json, where it
+# already is. Keep the committed file byte for byte if its content is unchanged,
+# so a new project does not start with a modified file.
+SETTINGS_BEFORE="$(mktemp)"
+cp "$SETTINGS" "$SETTINGS_BEFORE"
 for plugin in "${PLUGINS[@]}"; do
   # HTTPS, so cloning the marketplace needs no GitHub SSH key
   if (cd "$WORKSPACE_DIR" && CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1 claude plugin install "$plugin" --scope project); then
@@ -44,6 +50,10 @@ for plugin in "${PLUGINS[@]}"; do
     echo "  WARNING: $plugin did not install. Retry with: claude plugin install $plugin --scope project"
   fi
 done
+if [[ "$(jq -cS . "$SETTINGS")" == "$(jq -cS . "$SETTINGS_BEFORE")" ]]; then
+  cp "$SETTINGS_BEFORE" "$SETTINGS"
+fi
+rm -f "$SETTINGS_BEFORE"
 
 # ── Steps from the template's layers ──────────────────────────────────
 for step in "$SCRIPT_DIR"/post-create.d/*.sh; do
