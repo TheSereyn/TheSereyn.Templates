@@ -14,7 +14,7 @@ Templates are composed by merging `base/` with an overlay from `overlays/<templa
 1. **Replace** — If an overlay file has the same relative path as a base file, the overlay version replaces the base version entirely.
 2. **Add** — If an overlay file has a path that doesn't exist in base, it is added to the output.
 3. **Append** — Files named `*.append.md` have their content appended to the matching base file. The `.append` suffix is stripped from the output filename.
-   - Example: `overlays/blazor/.github/copilot-instructions.append.md` appends to `base/.github/copilot-instructions.md` → output has a single `copilot-instructions.md` with both contents.
+   - Example: `overlays/blazor/AGENTS.append.md` appends to `base/AGENTS.md` → output has a single `AGENTS.md` with both contents.
 
 ### What Belongs in Base vs Overlay
 
@@ -45,10 +45,9 @@ ls output/TheSereyn.Templates.Blazor/
 ## Adding a New Template
 
 1. Create `overlays/<name>/` with any template-specific files
-2. Add the template name to the `TEMPLATES` array in `compose.sh`
-3. Add the template to the workflow matrix in `.github/workflows/compose-and-publish.yml`
-4. Create the target GitHub repo (`TheSereyn/TheSereyn.Templates.<Name>`) with the template flag enabled
-5. Run `./compose.sh` locally and verify the output
+2. Add the template to `templates.json` (overlay name and downstream repo). `compose.sh`, `validate.sh` and the publish workflow matrix all read this file.
+3. Create the target GitHub repo (`TheSereyn/TheSereyn.Templates.<Name>`) with the template flag enabled
+4. Run `bash validate.sh` locally and verify the output
 
 ## Publishing
 
@@ -69,4 +68,4 @@ Each downstream repo must:
 
 - Exist on GitHub under `TheSereyn/`
 - Have the "Template repository" checkbox enabled in Settings
-- Be listed in the workflow matrix
+- Be listed in `templates.json`

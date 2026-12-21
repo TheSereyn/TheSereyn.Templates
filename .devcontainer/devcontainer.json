@@ -11,15 +11,6 @@
     "ghcr.io/devcontainers/features/github-cli:1": {}
   },
 
-  "customizations": {
-    "vscode": {
-      "extensions": [
-        "GitHub.copilot",
-        "GitHub.copilot-chat"
-      ]
-    }
-  },
-
   "remoteUser": "vscode",
   "containerUser": "vscode",
   "containerEnv": {

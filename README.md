@@ -1,6 +1,6 @@
 # TheSereyn.Templates
 
-Composition workspace for .NET project templates. Composes shared base files + per-template overlays into Copilot-ready GitHub template repositories.
+Composition workspace for .NET project templates. Composes shared base files + per-template overlays into GitHub template repositories ready for AI-assisted development.
 
 ## Downstream Templates
 
@@ -15,7 +15,6 @@ Composition workspace for .NET project templates. Composes shared base files + p
 - **DevContainer** — .NET 11, Node 26, Python 3.15, GitHub CLI, Azure CLI
 - **MCP Servers** — Microsoft Learn, GitHub
 - **Spec Kit** — Spec-Driven Development (specifications, plans, task decomposition)
-- **Squad** — AI development team, auto-installed via DevContainer
 - **Skills** — TUnit testing, project conventions, spec-driven development, security (modular skill tree), code analyzers
 - **Prompts** — Environment check, project setup, compliance setup, pre-container setup
 - **Code Quality** — StyleCop Analyzers, Roslyn Analyzers, .editorconfig, nullable reference types
