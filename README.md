@@ -14,7 +14,8 @@ Composition workspace for .NET project templates. Composes shared base files + p
 
 - **DevContainer** — .NET 11, Node 26, Claude Code, GitHub CLI, Azure CLI
 - **MCP Servers** — Microsoft Learn, NuGet (`.mcp.json`)
-- **Skills** — TUnit testing, project conventions, security (modular skill tree), code analyzers
+- **Agent instructions** — `AGENTS.md`, with a per-template section
+- **Claude Code skills** (`.claude/skills/`) — `/setup`, requirements gathering, slice planning, TDD, TUnit testing, code analyzers, a release gate, security review and compliance, and per-template skills (HTTP API, Blazor, CSS, CLI)
 - **Code Quality** — Roslyn Analyzers, .editorconfig, nullable reference types
 
 ## Workspace Structure
@@ -26,6 +27,7 @@ TheSereyn.Templates/
 │   ├── minimalapi/
 │   ├── blazor/
 │   └── cli/
+├── templates.json  # Template list and downstream repos
 ├── compose.sh      # Merges base + overlay → output/<template>/
 ├── validate.sh     # Composes and checks every template
 ├── verify-devcontainers.sh  # Builds and checks the dev containers
@@ -36,7 +38,7 @@ TheSereyn.Templates/
 
 - **Same path as base** — file **replaces** the base version
 - **New path** — file is **added**
-- **`*.append.md`** — content is **appended** to the matching base file
+- **`*.append.md`** — content is **appended** to the matching base file (for example `overlays/cli/AGENTS.append.md`)
 
 ## Branching and Publishing
 
