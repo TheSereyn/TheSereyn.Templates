@@ -17,6 +17,16 @@ This repository uses a base + overlay composition model:
 - **`overlays/<template>/`** — Per-template additions and overrides. Same path as base → replaces. New path → added. `*.append.md` → content appended to the matching base file.
 - **`output/`** — Gitignored build artifacts. Never edit directly.
 
+### Template layout
+
+Each composed template has:
+
+- `AGENTS.md` — agent instructions. Shared text lives in `base/AGENTS.md`, and each overlay adds its section in `AGENTS.append.md`. Do not add a `CLAUDE.md`
+- `.claude/skills/<name>/SKILL.md` — Claude Code skills. Shared skills go in `base/.claude/skills/`, template-specific ones in `overlays/<template>/.claude/skills/`. A skill copied into several overlays must stay identical; `validate.sh` warns when the copies drift
+- `.claude/settings.json` and `.claude/hooks/` — permissions and the first-run `/setup` reminder
+- `.mcp.json` — MCP servers (Microsoft Learn, NuGet)
+- `.devcontainer/` — the dev container, with Claude Code installed
+
 ### Overlay Semantics
 
 | Overlay file | Behaviour |

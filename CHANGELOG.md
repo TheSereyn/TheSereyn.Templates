@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking — Claude-first templates
+The templates now target Claude Code instead of Squad and GitHub Copilot. This is the next major version.
+- **Removed:** Squad (`.squad/`, agents and workflows), Spec Kit (Python, uv, `specify`), the Copilot instructions, prompts and MCP config, and StyleCop. Naming and spacing rules moved into `.editorconfig` as build warnings
+- **Skills** live in `.claude/skills/`. Reworked for the new setup, plus new `tdd`, `slice-planning`, `release-gate`, `http-api` and `setup` skills
+- **`AGENTS.md`** replaces `copilot-instructions.md`, with per-template `AGENTS.append.md` overlays
+- **`.mcp.json`** configures the Microsoft Learn and NuGet MCP servers, and `.claude/settings.json` sets permissions and a first-run hook
+- **Claude Code in the dev container**, with its config kept in a named volume
+- **`/setup`** fills in the project name, profile and README on first run
+
 ### Added
 - `verify-devcontainers.sh` — builds and starts the workspace, MinimalApi and Blazor dev containers, then checks the SDK, throwaway `dotnet new` builds and vulnerable packages inside them. Runs locally on Docker or Podman, and on pull requests that touch the dev containers or templates
 - **Dependabot tracks every dev container, SDK and tool manifest** in this repository, including the template sources in `base/` and `overlays/`. The .NET images and `global.json` move in one pull request, and new .NET majors are ignored
