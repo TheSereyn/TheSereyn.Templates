@@ -12,10 +12,9 @@ Composition workspace for .NET project templates. Composes shared base files + p
 
 ## What's Included in Each Template
 
-- **DevContainer** — .NET 11, Node 26, GitHub CLI, Azure CLI
-- **MCP Servers** — Microsoft Learn, GitHub
+- **DevContainer** — .NET 11, Node 26, Claude Code, GitHub CLI, Azure CLI
+- **MCP Servers** — Microsoft Learn, NuGet (`.mcp.json`)
 - **Skills** — TUnit testing, project conventions, security (modular skill tree), code analyzers
-- **Prompts** — Environment check, project setup, compliance setup, pre-container setup
 - **Code Quality** — Roslyn Analyzers, .editorconfig, nullable reference types
 
 ## Workspace Structure

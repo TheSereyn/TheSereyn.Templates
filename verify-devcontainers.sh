@@ -12,8 +12,8 @@ set -euo pipefail
 #   blazor       Composed Blazor output
 #
 # These fail the run: container build or post-create, SDK version, tool versions
-# that differ from the manifests in .devcontainer/, throwaway `dotnet new` +
-# build, vulnerable packages, and validate.sh in the workspace.
+# that differ from the manifests in .devcontainer/, a missing Claude Code CLI,
+# throwaway `dotnet new` + build, vulnerable packages, and validate.sh in the workspace.
 # These only warn: outdated packages, `dotnet sdk check`.
 #
 # Usage:
@@ -160,6 +160,16 @@ check_tools() {
   fi
 }
 
+# The Claude Code dev container feature must have installed a working CLI.
+check_claude() {
+  local version
+  if ! version="$(in_container 'claude --version')"; then
+    fail "claude --version does not run"
+    return
+  fi
+  echo "Claude Code: $version"
+}
+
 check_sdk_updates() {
   local report
   if ! report="$(in_container 'dotnet sdk check')"; then
@@ -228,6 +238,7 @@ verify_target() {
   check_sdk_updates
   # The workspace container has no tool manifests.
   [[ "$TARGET" == "workspace" ]] || check_tools
+  [[ "$TARGET" == "workspace" ]] || check_claude
   case "$TARGET" in
     workspace) in_container 'bash validate.sh' || fail "validate.sh fails in the container" ;;
     minimalapi) check_project webapi; check_project console ;;

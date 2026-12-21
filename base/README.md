@@ -15,7 +15,7 @@ This project uses a **Dev Container** for a consistent development environment. 
 
 ### First-Time Setup
 
-1. Complete the **[pre-container setup](.github/prompts/pre-container-setup.prompt.md)** — install prerequisites on your local machine
+1. Install the prerequisites above on your local machine
 2. Click **"Use this template"** on GitHub, clone your new repository, and open it in VS Code
 3. When prompted, click **"Reopen in Container"** (or run `Dev Containers: Reopen in Container` from the command palette)
 4. Once the container is ready, run the **environment check** then **project setup**:
@@ -38,18 +38,16 @@ If GitHub Copilot is unavailable, the Dev Container still provides a complete .N
    dotnet new sln -n {{PROJECT_NAME}}
    ```
 3. Review the analyzer rules in `.editorconfig` and `Directory.Build.props`
-4. Review `.copilot/skills/` for documented conventions and patterns
+4. Review `.claude/skills/` for documented conventions and patterns
 5. Rename `.github/dependabot.yml.template` to `.github/dependabot.yml` and commit it, so that Dependabot keeps your dependencies and dev container up to date
 
 ### What's Included
 
 | Component | Description |
 |-----------|-------------|
-| **Dev Container** | .NET 11, Node 26, GitHub CLI, Azure CLI |
-| **MCP Servers** | Microsoft Learn, GitHub |
-| **Container Runtime Setup** | Optional Docker/Podman detection and container-in-container guidance |
+| **Dev Container** | .NET 11, Node 26, Claude Code, GitHub CLI, Azure CLI |
+| **MCP Servers** | Microsoft Learn, NuGet (`.mcp.json`) |
 | **Skills** | TUnit testing, project conventions, security (modular skill tree), code analyzers |
-| **Prompts** | Environment check, project setup, compliance setup, pre-container setup, requirements interview, security and compliance review |
 | **Code Quality** | Roslyn Analyzers, .editorconfig, nullable reference types |
 
 ### Development Workflow

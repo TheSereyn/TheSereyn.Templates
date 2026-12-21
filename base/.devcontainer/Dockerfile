@@ -10,3 +10,6 @@ RUN rm -rf /usr/share/dotnet
 COPY --from=sdk /usr/share/dotnet /usr/share/dotnet
 # Cleared because they describe the SDK that was removed
 ENV DOTNET_VERSION= ASPNET_VERSION= DOTNET_SDK_VERSION=
+# The Claude Code config volume mounts here. Creating the folder first gives the
+# new volume vscode's ownership instead of root's.
+RUN mkdir -p /home/vscode/.claude && chown vscode:vscode /home/vscode/.claude
