@@ -10,7 +10,7 @@ source: "manual — authored from canonical references"
 
 This is the root skill in the security skills tree. Every security review — baseline audit, diff-based PR review, release assessment, or architecture review — starts here. It defines how to structure the review, how to classify findings, and what the output must look like.
 
-Other security skills (e.g., `dotnet-authn-authz`, `blazor-wasm-security`, `data-access-and-validation`) provide domain-specific patterns. This skill provides the framework that wraps them all.
+This skill is language-neutral. The stack's own security skills, named in the stack sections of `AGENTS.md` (for example `dotnet-security-review`, which maps this method onto .NET and ASP.NET Core), provide the framework-specific patterns and examples. This skill provides the framework that wraps them all.
 
 ## Best used for
 
@@ -53,19 +53,21 @@ There are two review modes. Choose the one that matches the task:
 Before reviewing code, map the system's trust boundaries:
 
 **Ingress points** (untrusted data enters the system):
-- HTTP endpoints (controllers, minimal API handlers, Razor pages)
+- HTTP endpoints (controllers, route handlers, server-rendered pages)
 - File uploads
 - Webhooks and callback URLs
 - Message queue consumers
-- Background job inputs (Hangfire, Quartz, hosted services)
-- SignalR hub methods
-- gRPC service methods
+- Background job inputs (job queues, schedulers, long-running workers)
+- Real-time connections (WebSocket and hub methods)
+- RPC service methods (gRPC and similar)
+- Command-line arguments, environment variables and files a tool reads
 
 **Egress points** (data leaves the trusted context):
-- Database queries (EF Core, Dapper, raw ADO.NET)
-- Outbound HTTP calls (HttpClient, Refit, RestSharp)
+- Database queries (ORMs, query builders, raw SQL)
+- Outbound HTTP calls (HTTP clients and generated API clients)
 - File system writes
-- External service calls (Azure SDK, third-party APIs)
+- External service calls (cloud SDKs, third-party APIs)
+- Child processes and shell commands
 - Email/SMS sending
 - Logging output (potential data leakage)
 
@@ -81,8 +83,8 @@ Use these exact tiers for every finding:
 
 | Severity | Definition | Examples |
 |----------|-----------|----------|
-| **Critical** | Remote code execution, authentication bypass, significant data exposure, secret leakage | RCE via deserialization, auth middleware disabled, connection string in client bundle |
-| **High** | Privilege escalation, IDOR, injection flaws, insecure deserialization | SQL injection, missing `[Authorize]` on admin endpoint, BOLA in API |
+| **Critical** | Remote code execution, authentication bypass, significant data exposure, secret leakage | RCE via deserialization, authentication disabled, connection string in a client bundle |
+| **High** | Privilege escalation, IDOR, injection flaws, insecure deserialization | SQL injection, missing authorization check on an admin endpoint, BOLA in an API |
 | **Medium** | Missing defense-in-depth, insecure default, CSRF risk, information disclosure | No CSP header, verbose error messages in production, missing anti-forgery token |
 | **Low** | Minor hardening gap, missing security header, low-impact misconfiguration | Missing `X-Content-Type-Options`, overly permissive CORS in dev config |
 | **Info** | Observation, pattern note, or suggestion with no direct risk | Code style that makes future security bugs more likely, documentation gap |
@@ -102,7 +104,7 @@ Separate findings into these categories in your output:
 | Category | Definition | Example |
 |----------|-----------|---------|
 | **Architectural flaw** | Design-level issue that cannot be fixed by a single code change | No server-side authorization layer, trust boundary absent by design |
-| **Implementation flaw** | Specific code that is wrong or unsafe | Raw string concatenation in SQL, hardcoded secret, missing `[Authorize]` |
+| **Implementation flaw** | Specific code that is wrong or unsafe | Raw string concatenation in SQL, hardcoded secret, missing authorization check |
 | **Misconfiguration** | Incorrect settings in config files, middleware, or infrastructure | CORS allowing `*` in production, HTTPS not enforced, debug mode enabled |
 | **Missing defense-in-depth** | No vulnerability today, but a missing control that would reduce blast radius | No CSP header, no rate limiting, no request size limits |
 
@@ -116,7 +118,7 @@ Every finding **must** include all of these fields:
 - **Severity:** Critical | High | Medium | Low | Info
 - **Confidence:** High | Medium | Low
 - **Category:** Architectural flaw | Implementation flaw | Misconfiguration | Missing defense-in-depth
-- **Affected files/components:** `path/to/File.cs`, `ClassName`, `GET /api/resource`
+- **Affected files/components:** `path/to/file`, `ModuleOrClassName`, `GET /api/resource`
 - **Why it matters:** Plain-language explanation of the risk and potential impact
 - **CWE / OWASP:** CWE-89, OWASP A03:2021 (Injection) — omit if not applicable
 - **Recommended fix:** Concrete, actionable guidance — what to change and where
@@ -157,10 +159,10 @@ Run through **every item** on diff-based reviews. Skip only if clearly not appli
 - **Severity:** Critical
 - **Confidence:** High
 - **Category:** Implementation flaw
-- **Affected files/components:** `src/Controllers/AdminController.cs`, `GET /api/admin/dashboard`
+- **Affected files/components:** `src/admin/dashboard` (the route handler), `GET /api/admin/dashboard`
 - **Why it matters:** The `/api/admin/dashboard` endpoint returns sensitive system metrics (user counts, error rates, configuration state) without requiring authentication. Any network-adjacent attacker can access this data.
 - **CWE / OWASP:** CWE-306 (Missing Authentication for Critical Function), OWASP A07:2021
-- **Recommended fix:** Add `[Authorize(Policy = "AdminOnly")]` to the `AdminController` class or the `GetDashboard()` method. Verify the `AdminOnly` policy is registered in `Program.cs` and maps to the correct role/claim.
+- **Recommended fix:** Require authentication and an admin authorization policy on the whole admin route group, so a new admin endpoint is protected by default. Verify the policy is registered at startup and maps to the correct role or claim.
 - **Re-review required:** Yes
 ```
 
@@ -174,11 +176,11 @@ and several defense-in-depth controls are missing.
 
 **Strengths:**
 - JWT authentication correctly configured with short token lifetimes
-- EF Core used consistently (no raw SQL detected)
-- Secrets managed via Azure Key Vault, not in appsettings
+- Data access goes through parameterised queries throughout (no raw SQL concatenation detected)
+- Secrets come from a managed secret store, not from configuration files
 
 **Weaknesses:**
-- 3 endpoints missing `[Authorize]` attribute (see findings #1–#3)
+- 3 endpoints missing an authorization check (see findings #1–#3)
 - No CSP header configured
 - CORS policy allows wildcard origin in production configuration
 - No rate limiting on authentication endpoints
@@ -208,21 +210,23 @@ An excellent security review using this skill:
 4. **Separates finding categories** — architectural flaws, implementation flaws, misconfigurations, and defense-in-depth gaps are clearly grouped
 5. **Assigns consistent severity and confidence** — uses the defined tiers, never invents new ones
 6. **Completes the PR checklist** — every item addressed or explicitly marked N/A with rationale
-7. **Gives actionable fixes** — recommendations reference specific files, classes, attributes, or configuration keys
+7. **Gives actionable fixes** — recommendations reference specific files, functions, framework settings, or configuration keys
 8. **Flags re-review requirements** — Critical and High findings are marked for re-review; the reviewer knows what to check after the fix
 9. **Summarizes posture** — baseline reviews end with a strengths/weaknesses/counts summary
 
 ## Common findings / likely remediations
 
+Framework-specific remediations are in the stack's security skills (for .NET, `dotnet-security-review`).
+
 | Finding | Severity | Remediation |
 |---------|----------|-------------|
-| Missing `[Authorize]` on controller or endpoint | High | Add `[Authorize]` attribute with appropriate policy. Prefer class-level with `[AllowAnonymous]` exceptions. |
-| Hardcoded secret in source code | Critical | Move to user secrets (dev) or Azure Key Vault / environment variable (prod). Rotate the exposed secret immediately. |
-| Raw SQL string concatenation | High | Use parameterized queries or EF Core LINQ. Never interpolate user input into SQL strings. |
-| CORS allows wildcard origin in production | Medium | Restrict `AllowAnyOrigin()` to development. Use `WithOrigins(...)` with explicit allowed origins in production. |
-| No CSP header configured | Medium | Add `Content-Security-Policy` header via middleware or `meta` tag. Start with a restrictive policy and loosen as needed. |
-| Verbose error messages in production | Medium | Configure `app.UseExceptionHandler()` for production. Never return raw exception details to clients. |
-| No rate limiting on auth endpoints | Medium | Add `Microsoft.AspNetCore.RateLimiting` middleware. Apply fixed-window or token-bucket policy to login/register endpoints. |
-| Secrets logged in application output | High | Audit all `ILogger` calls. Never log tokens, passwords, connection strings, or API keys. Use structured logging with redaction. |
-| Missing anti-forgery token on form POST | Medium | Add `[ValidateAntiForgeryToken]` or use `AutoValidateAntiforgeryToken` globally. Blazor Server handles this automatically. |
-| Insecure deserialization of user input | High | Never deserialize untrusted input with `BinaryFormatter` or `Newtonsoft.Json` with `TypeNameHandling.All`. Use `System.Text.Json` with strict type handling. |
+| Missing authorization on an endpoint | High | Protect the endpoint or its route group with an authorization policy. Prefer deny-by-default with explicit anonymous exceptions. |
+| Hardcoded secret in source code | Critical | Move to a local secret store (development) and a managed secret store or environment variable (production). Rotate the exposed secret immediately. |
+| Raw SQL string concatenation | High | Use parameterised queries or the data-access library's query API. Never interpolate user input into SQL strings. |
+| CORS allows any origin in production | Medium | Allow any origin only in development. List the allowed origins explicitly in production. |
+| No CSP header configured | Medium | Add a `Content-Security-Policy` header in middleware or a `meta` tag. Start with a restrictive policy and loosen as needed. |
+| Verbose error messages in production | Medium | Configure a production error handler that returns a generic error body. Never return raw exception details to clients. |
+| No rate limiting on auth endpoints | Medium | Add rate limiting middleware with a fixed-window or token-bucket policy on login, registration and reset endpoints. |
+| Secrets logged in application output | High | Audit logging calls. Never log tokens, passwords, connection strings, or API keys. Use structured logging with redaction. |
+| Missing anti-forgery token on a cookie-authenticated form POST | Medium | Validate an anti-forgery token on every state-changing request that relies on cookies. |
+| Insecure deserialization of user input | High | Never deserialize untrusted input into arbitrary types. Use a serializer that binds to known types only, with polymorphic type handling turned off. |

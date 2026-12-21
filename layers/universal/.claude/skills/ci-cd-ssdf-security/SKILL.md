@@ -19,7 +19,7 @@ GitHub Actions, Azure DevOps, release workflows, and compliance-sensitive repos.
 - NIST SP 800-218 Secure Software Development Framework (SSDF): https://csrc.nist.gov/pubs/sp/800/218/final
 - NIST SP 800-218A Generative AI and SSDF Practices: https://csrc.nist.gov/pubs/sp/800/218/a/final
 - GitHub Actions Security Hardening: https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions
-- Microsoft Learn — Custom CodeQL Queries: https://learn.microsoft.com/en-us/code-security/code-scanning/creating-an-advanced-setup-for-code-scanning/customizing-your-advanced-setup-for-code-scanning
+- GitHub Docs — Customizing your advanced setup for code scanning: https://docs.github.com/en/code-security/code-scanning/creating-an-advanced-setup-for-code-scanning/customizing-your-advanced-setup-for-code-scanning
 
 ## Patterns
 
@@ -70,9 +70,10 @@ Long-lived cloud credentials stored as secrets do not expire, cannot be scoped t
 
 Reproducible builds require deterministic dependency resolution:
 
-- Commit `packages.lock.json` and restore with `--locked-mode`.
-- Pin all tool versions (SDK, runtime, Node.js) in `global.json` or workflow `setup-*` actions.
-- Avoid floating refs in action inputs (e.g., `dotnet-version: 8.x` — use `8.0.401`).
+- Commit the package manager's lockfile and restore in a mode that fails when it is out of date.
+- Pin all tool versions (SDKs, runtimes, Node.js) in the stack's version file or the workflow's `setup-*` actions.
+- Avoid floating versions in action inputs (a major or `x` wildcard): pin the exact version.
+- The stack's security skills give the exact commands (for .NET, `dotnet-security-review`).
 
 ### Static analysis in CI
 
@@ -156,7 +157,7 @@ jobs:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-      - run: dotnet publish -c Release
+      - run: ./build.sh release  # the project's own build command
 ```
 
 **BAD — `pull_request_target` checking out fork code:**
@@ -170,7 +171,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-      - run: dotnet test  # attacker-controlled code runs with write token
+      - run: ./build.sh test  # attacker-controlled code runs with write token
 ```
 
 **GOOD — `pull_request` for untrusted code:**
@@ -184,7 +185,7 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - run: dotnet test
+      - run: ./build.sh test
 ```
 
 ## Review cues

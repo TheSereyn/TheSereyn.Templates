@@ -26,7 +26,7 @@ Versions live in `Directory.Packages.props` (central package management); projec
 ### .NET security
 
 - Secrets come from `dotnet user-secrets` in development.
-- Skills: `security-sources`, `csharp-codeql-cwe`, `secrets-and-configuration`, `data-access-and-validation`, `serialization-file-upload-and-deserialization`, `supply-chain-and-dependencies`.
+- Skills: `dotnet-security-review` (the .NET examples for `security-review-core`, `owasp-secure-code-review` and `ci-cd-ssdf-security`), `security-sources`, `csharp-codeql-cwe`, `secrets-and-configuration`, `data-access-and-validation`, `serialization-file-upload-and-deserialization`, `supply-chain-and-dependencies`.
 
 ### .NET skills
 
