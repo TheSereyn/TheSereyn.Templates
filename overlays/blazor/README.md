@@ -2,11 +2,9 @@
 
 {{DESCRIPTION}}
 
-## Template: TheSereyn.Templates.Blazor
+**Template: TheSereyn.Templates.Blazor.** Full-stack .NET with Minimal APIs, Blazor UI, Worker Services and shared contracts.
 
-Full-stack template for .NET projects with Minimal APIs, Blazor UI, Worker Services, and shared contracts.
-
-> **Note:** Running `@workspace /project-setup` in Copilot Chat will collect your project details and rewrite this README as your project's own documentation.
+> **This README comes from the template.** Running `/setup` in Claude Code rewrites it as your project's own README.
 
 ## Getting Started
 
@@ -14,97 +12,71 @@ Full-stack template for .NET projects with Minimal APIs, Blazor UI, Worker Servi
 
 - [Docker Desktop](https://www.docker.com/) or [Podman Desktop](https://podman.io/)
 - [VS Code](https://code.visualstudio.com/) with the [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
+- A Claude account for [Claude Code](https://code.claude.com/docs)
 
 ### First-Time Setup
 
-1. Install the prerequisites above on your local machine
-2. Click **"Use this template"** on GitHub to create your new repository
-3. Clone your new repo and open it in VS Code
-4. When prompted, click **"Reopen in Container"**
-5. Once the container is built, run the **environment check** then **project setup**:
-   - Open Copilot Chat
-   - Type: `@workspace /environment-check` — verify the environment is healthy
-   - Type: `@workspace /project-setup` — configure your project identity, security baseline, license, and compliance
-6. Rename `.github/dependabot.yml.template` to `.github/dependabot.yml` and commit it, so that Dependabot keeps your dependencies and dev container up to date
+1. Click **"Use this template"** on GitHub, clone your new repository and open it in VS Code.
+2. When prompted, click **"Reopen in Container"**. The container installs the .NET SDK, Claude Code, the GitHub CLI and the MCP tools, plus Playwright and its browsers.
+3. In the container terminal, run `claude` and sign in. The sign-in is kept in a volume, so it survives container rebuilds.
+4. Approve the project's MCP servers (Microsoft Learn and NuGet) when Claude Code asks.
+5. Run `gh auth login` if the GitHub CLI is not signed in yet.
+6. In Claude Code, run **`/setup`**. It asks for the project name, namespace, description, author and licence; fills them in; rewrites this README; turns on Dependabot; records your stack and compliance frameworks in `AGENTS.md`; checks the environment; and can plan your first slice.
 
-### What's Included
+Until `/setup` has run, Claude Code reminds you about it at the start of each session.
+
+### Manual Setup (without Claude Code)
+
+The dev container is a complete .NET environment without Claude Code. To set the project up by hand:
+
+1. Replace the placeholder tokens in every file: `{{PROJECT_NAME}}` (project name), `{{NAMESPACE}}` (root namespace, for example `Acme.Orders`), `{{DESCRIPTION}}` (one line), and in `LICENSE` `{{YEAR}}` and `{{AUTHOR}}`.
+2. Create the solution: `dotnet new sln -n <ProjectName>`.
+3. Rename `.github/dependabot.yml.template` to `.github/dependabot.yml` and commit it, so Dependabot keeps your packages and dev container up to date.
+4. Read `AGENTS.md` for the development approach and standards, and `.claude/skills/` for the detailed guidance.
+
+## What's Included
 
 | Component | Description |
 |-----------|-------------|
-| **Dev Container** | .NET 11, Node 26, Claude Code, GitHub CLI, Azure CLI |
-| **MCP Servers** | Microsoft Learn, NuGet (`.mcp.json`) |
-| **Skills** | TUnit testing, Blazor architecture, CSS design system, security (modular skill tree), HTTP API, code analyzers |
-| **Code Quality** | Roslyn Analyzers, .editorconfig, nullable reference types |
-| **Browser Automation** | [Playwright CLI](https://playwright.dev/docs/getting-started-cli) — agent-driven browser testing and automation |
+| **Dev Container** | .NET 11, Node 26, Claude Code, GitHub CLI, Azure CLI, Playwright CLI |
+| **Agent instructions** | `AGENTS.md`: vertical slices, TDD, SOLID, loose Clean Architecture, code quality, security and ask-first rules |
+| **Skills** (`.claude/skills/`) | `/setup`, requirements gathering, slice planning, TDD, TUnit, code analyzers, release gate, security review (modular), compliance (GDPR, HIPAA, ISO 27001, PCI DSS, SOC 2), HTTP API, Blazor architecture, CSS design system, web and Blazor security |
+| **MCP Servers** (`.mcp.json`) | Microsoft Learn, NuGet |
+| **Code Quality** | Roslyn analyzers (`latest-all`), `.editorconfig` style and naming rules, nullable reference types, warnings as errors |
+| **Testing** | TUnit on Microsoft Testing Platform |
+| **Dependencies** | Central package management, Dependabot configuration |
+| **Browser Automation** | [Playwright CLI](https://playwright.dev/docs/getting-started-cli) with its Claude Code skill, for checking UI changes in a real browser |
 
-### Development Workflow
-
-Use the `requirements-gathering` skill to capture requirements, then implement in small vertical slices.
-
-For early-stage discovery, run `/requirements-interview` first (optional).
-
-## Architecture
-
-This template is designed for **full-stack** projects following **Clean Architecture**:
-
-```
-src/
-├── Domain/           # Entities, value objects, domain events, interfaces
-├── Application/      # Use cases, commands, queries, handlers, DTOs
-├── Infrastructure/   # Database repos, external service clients, messaging
-├── Api/              # ASP.NET Core Minimal API endpoints, DI composition root
-├── Web/              # Blazor UI (Server, WASM, or Hybrid — decided per feature)
-├── Web.Components/   # Reusable Razor Class Library (RCL) for shared UI components
-├── Worker/           # Background processing with BackgroundService
-└── Shared/           # Contracts, DTOs shared between projects
-```
-
-### Blazor Hosting Models
-
-The hosting model should be decided **per feature** (this is an ask-first trigger):
-
-| Model | Use When |
-|-------|----------|
-| **Blazor Server** | Server-only data, real-time updates, thin-client needed |
-| **Blazor WebAssembly** | Offline capability, zero-trust client, reduced server load |
-| **Blazor Hybrid** | Mix of both — feature-level decision |
-
-See the `blazor-architecture` and `css-design-system` skills for detailed patterns and guidance.
+Optional: install the [Microsoft Docs plugin](https://github.com/microsoftdocs/mcp) for Claude Code for extra .NET and Azure documentation skills.
 
 ## Development
 
 ```bash
-# Build
-dotnet build
-
-# Test (TUnit on Microsoft Testing Platform)
-dotnet test
-
-# Run the API
-dotnet run --project src/YourProject.Api/
-
-# Run the Blazor app
-dotnet run --project src/YourProject.Web/
+dotnet build    # warnings are errors
+dotnet test     # TUnit on Microsoft Testing Platform
+dotnet run --project src/<Project>.Api
+dotnet run --project src/<Project>.Web
 ```
 
-## Key Conventions
+Work in vertical slices: describe the feature to Claude Code, or run the `requirements-gathering` and `slice-planning` skills to plan it, then build it test-first. See `AGENTS.md`.
 
-- **API Style:** Minimal APIs with REPR pattern (one endpoint per file)
-- **Error Handling:** RFC 9457 Problem Details for all errors
-- **Testing:** TUnit on Microsoft Testing Platform (NOT xUnit/NUnit)
-- **Pagination:** Cursor-based for all list endpoints
-- **Observability:** OpenTelemetry (traces, metrics, logs)
-- **Blazor:** Hosting model per feature, RCL for reusable components, minimal JS interop
-- **CSS:** Design Tokens + CUBE CSS + Blazor CSS Isolation
+## Architecture
 
-See the `http-api`, `tunit-testing`, `blazor-architecture`, and `css-design-system` skills for detailed guidance.
+Loose Clean Architecture, sized to the project (see `AGENTS.md`). A typical layout once the project has substance:
 
-## Dependencies
+```
+src/
+├── <Project>.Api/          # Minimal API endpoints (REPR), composition root
+├── <Project>.Web/          # Blazor Web App; render mode chosen per feature
+├── <Project>.Components/   # Razor Class Library for reusable UI
+├── <Project>.Orders/       # A feature: business rules and use cases, no infrastructure
+├── <Project>.Persistence/  # Database access behind interfaces the features own
+└── <Project>.Contracts/    # Records shared by the API and WebAssembly clients
+tests/
+```
 
-- [Roslyn Analyzers](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/overview) — code quality and style analysis via `Directory.Build.props`
-- [TUnit](https://tunit.dev/) — testing framework on Microsoft Testing Platform
-- [Playwright CLI](https://playwright.dev/docs/getting-started-cli) — browser automation for coding agents, installed via DevContainer
+The render mode (static SSR, Server, WebAssembly or Auto) is decided per feature (the `blazor-architecture` skill). Styles use design tokens, CUBE CSS and CSS isolation (the `css-design-system` skill).
 
 ## License
 
-License is configured during first-time setup.
+The licence is chosen when you run `/setup`. Until then, `LICENSE` holds the MIT licence with placeholders.
