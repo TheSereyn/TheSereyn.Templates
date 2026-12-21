@@ -120,7 +120,6 @@ src/
 
 ### Analyzers and Build Configuration
 
-- **StyleCop Analyzers** with standard rules enabled
 - **`AnalysisLevel=latest-all`** for maximum coverage
 - **`Nullable=enable`** — nullable reference types everywhere
 - **`ImplicitUsings=enable`** — implicit global usings

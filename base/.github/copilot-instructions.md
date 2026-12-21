@@ -12,7 +12,7 @@
 |-------|-----------|
 | **Runtime** | .NET 10, C# (latest LangVersion) |
 | **Testing** | TUnit on Microsoft Testing Platform (MTP) |
-| **Code Quality** | StyleCop Analyzers + Roslyn Analyzers |
+| **Code Quality** | Roslyn Analyzers (CA and IDE rules) |
 | **Observability** | OpenTelemetry (traces, metrics, logs) |
 
 ## Authoritative Standards and Sources
@@ -61,7 +61,6 @@ Before making any assumption about .NET/C# APIs, package versions, or Azure capa
 
 ## Code Quality
 
-- **StyleCop Analyzers** for consistent code style
 - **Nullable reference types** enabled; no `!` suppression without documented justification
 - **File-scoped namespaces** and **implicit usings**
 - **`AnalysisLevel=latest-all`** for maximum analyzer coverage
@@ -156,7 +155,7 @@ Copilot must clarify before coding if any of these are unclear:
 ### Code Quality and Conventions
 - `tunit-testing` — TUnit framework patterns, MTP CLI flags, assertion syntax
 - `project-conventions` — Code style, naming, async patterns, configuration
-- `code-analyzers` — Roslyn and StyleCop analyzer setup and configuration
+- `code-analyzers` — Roslyn analyzer setup and configuration
 
 ### Security (entry point: `security-review-core`)
 - `security-review-core` — Security review workflow, severity/confidence model, PR checklist, and required output schema

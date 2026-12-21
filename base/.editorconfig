@@ -208,17 +208,29 @@ csharp_preserve_single_line_statements = true
 
 #### Naming Styles ####
 
-dotnet_naming_rule.interface_should_be_begins_with_i.severity = suggestion
+dotnet_naming_rule.interface_should_be_begins_with_i.severity = warning
 dotnet_naming_rule.interface_should_be_begins_with_i.symbols = interface
 dotnet_naming_rule.interface_should_be_begins_with_i.style = begins_with_i
 
-dotnet_naming_rule.types_should_be_pascal_case.severity = suggestion
+dotnet_naming_rule.types_should_be_pascal_case.severity = warning
 dotnet_naming_rule.types_should_be_pascal_case.symbols = types
 dotnet_naming_rule.types_should_be_pascal_case.style = pascal_case
 
-dotnet_naming_rule.non_field_members_should_be_pascal_case.severity = suggestion
+dotnet_naming_rule.non_field_members_should_be_pascal_case.severity = warning
 dotnet_naming_rule.non_field_members_should_be_pascal_case.symbols = non_field_members
 dotnet_naming_rule.non_field_members_should_be_pascal_case.style = pascal_case
+
+dotnet_naming_rule.constants_should_be_pascal_case.severity = warning
+dotnet_naming_rule.constants_should_be_pascal_case.symbols = constants
+dotnet_naming_rule.constants_should_be_pascal_case.style = pascal_case
+
+dotnet_naming_rule.private_fields_should_be_underscore_camel_case.severity = warning
+dotnet_naming_rule.private_fields_should_be_underscore_camel_case.symbols = private_fields
+dotnet_naming_rule.private_fields_should_be_underscore_camel_case.style = underscore_camel_case
+
+dotnet_naming_rule.locals_and_parameters_should_be_camel_case.severity = warning
+dotnet_naming_rule.locals_and_parameters_should_be_camel_case.symbols = locals_and_parameters
+dotnet_naming_rule.locals_and_parameters_should_be_camel_case.style = camel_case
 
 dotnet_naming_symbols.interface.applicable_kinds = interface
 dotnet_naming_symbols.interface.applicable_accessibilities = public, internal, private, protected, protected_internal, private_protected
@@ -229,10 +241,23 @@ dotnet_naming_symbols.types.applicable_accessibilities = public, internal, priva
 dotnet_naming_symbols.non_field_members.applicable_kinds = property, event, method
 dotnet_naming_symbols.non_field_members.applicable_accessibilities = public, internal, private, protected, protected_internal, private_protected
 
+dotnet_naming_symbols.constants.applicable_kinds = field, local
+dotnet_naming_symbols.constants.required_modifiers = const
+
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+
+dotnet_naming_symbols.locals_and_parameters.applicable_kinds = parameter, local
+
 dotnet_naming_style.begins_with_i.required_prefix = I
 dotnet_naming_style.begins_with_i.capitalization = pascal_case
 
 dotnet_naming_style.pascal_case.capitalization = pascal_case
+
+dotnet_naming_style.camel_case.capitalization = camel_case
+
+dotnet_naming_style.underscore_camel_case.required_prefix = _
+dotnet_naming_style.underscore_camel_case.capitalization = camel_case
 
 # Nullable reference types
 dotnet_diagnostic.CS8618.severity = error
@@ -241,43 +266,22 @@ dotnet_diagnostic.CS8603.severity = error
 dotnet_diagnostic.CS8604.severity = error
 dotnet_diagnostic.CS8625.severity = error
 
-#### StyleCop Suppressions ####
+#### Rules that only run on build when given a severity ####
 
-# SA1200: using directives placement — project uses outside_namespace
-dotnet_diagnostic.SA1200.severity = none
+# IDE0055: formatting (spacing, indentation, braces), from the csharp_* options above
+dotnet_diagnostic.IDE0055.severity = warning
+# IDE1006: the naming rules above
+dotnet_diagnostic.IDE1006.severity = warning
+# IDE2000: no multiple blank lines (dotnet_style_allow_multiple_blank_lines_experimental)
+dotnet_diagnostic.IDE2000.severity = warning
+# IDE2002: no blank lines between consecutive braces (csharp_style_allow_blank_lines_between_consecutive_braces_experimental)
+dotnet_diagnostic.IDE2002.severity = warning
+# IDE2003: blank line after a block (dotnet_style_allow_statement_immediately_after_block_experimental)
+dotnet_diagnostic.IDE2003.severity = warning
+# IDE0048: parentheses for clarity (dotnet_style_parentheses_in_*)
+dotnet_diagnostic.IDE0048.severity = warning
 
-# SA1633: file must have header — no file headers required
-dotnet_diagnostic.SA1633.severity = none
-
-# SA1309: field names must not begin with underscore — project uses _fieldName convention
-dotnet_diagnostic.SA1309.severity = none
-
-# SA1101: prefix local calls with this — qualification_for_field is false
-dotnet_diagnostic.SA1101.severity = none
-
-# SA1600: elements should be documented — not a library; documentation optional
-dotnet_diagnostic.SA1600.severity = suggestion
-
-# SA1602: enumeration items should be documented — not required
-dotnet_diagnostic.SA1602.severity = none
-
-# SA1518: file must end with single newline — managed by EditorConfig insert_final_newline
-dotnet_diagnostic.SA1518.severity = none
-
-# SA1402: file may only contain a single type — REPR pattern co-locates DTOs
-dotnet_diagnostic.SA1402.severity = none
-
-# SA1516: elements should be separated by blank line — too strict for compact record definitions
-dotnet_diagnostic.SA1516.severity = suggestion
-
-# SA1009: closing parenthesis spacing — false positive for multiline constructors
-dotnet_diagnostic.SA1009.severity = none
-
-# SA0001: XML comment analysis disabled — not a library
-dotnet_diagnostic.SA0001.severity = none
-
-# SA1413: use trailing comma — not required
-dotnet_diagnostic.SA1413.severity = none
+#### Analyzer adjustments ####
 
 # CA1062: validate arguments of public methods — too noisy for DI-injected constructors
 dotnet_diagnostic.CA1062.severity = suggestion
@@ -299,13 +303,9 @@ dotnet_diagnostic.CA2227.severity = none
 [Program.cs]
 # CA1303: literal passed as a localizable parameter — console "Hello, World!"
 dotnet_diagnostic.CA1303.severity = suggestion
-# CA1852, SA1400, SA1649: the webapi WeatherForecast record
+# CA1852: the webapi WeatherForecast record
 dotnet_diagnostic.CA1852.severity = suggestion
-dotnet_diagnostic.SA1400.severity = suggestion
-dotnet_diagnostic.SA1649.severity = suggestion
-# SA1025, SA1110, SA1111, SA1513, SA1515: spacing and layout
-dotnet_diagnostic.SA1025.severity = suggestion
-dotnet_diagnostic.SA1110.severity = suggestion
-dotnet_diagnostic.SA1111.severity = suggestion
-dotnet_diagnostic.SA1513.severity = suggestion
-dotnet_diagnostic.SA1515.severity = suggestion
+# IDE0055, IDE2003: spacing and layout (a double space in webapi, no blank line
+# after an `if` block in blazor)
+dotnet_diagnostic.IDE0055.severity = suggestion
+dotnet_diagnostic.IDE2003.severity = suggestion

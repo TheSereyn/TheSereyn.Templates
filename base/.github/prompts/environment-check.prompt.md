@@ -31,7 +31,6 @@ Confirm authenticated. If not, advise the user to run `gh auth login`.
 Verify these files exist in the project root:
 
 - `.editorconfig`
-- `stylecop.json`
 - `Directory.Build.props`
 - `Directory.Packages.props`
 
