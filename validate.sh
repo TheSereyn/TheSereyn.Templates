@@ -55,3 +55,20 @@ if [ "$DRIFTED" -eq 1 ]; then
 else
   echo "Devcontainer drift check: OK (all overlays in sync with base)"
 fi
+
+# Skills that more than one overlay ships must stay identical.
+SKILL_DRIFT=0
+for skill in $(find overlays/*/.claude/skills -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | sort | uniq -d); do
+  first=""
+  for dir in overlays/*/.claude/skills/"$skill"; do
+    [ -d "$dir" ] || continue
+    if [ -z "$first" ]; then first="$dir"; continue; fi
+    if ! diff -rq "$first" "$dir" >/dev/null; then
+      echo "::warning::skill drift: $dir differs from $first"
+      SKILL_DRIFT=1
+    fi
+  done
+done
+if [ "$SKILL_DRIFT" -eq 0 ]; then
+  echo "Shared overlay skills check: OK"
+fi
