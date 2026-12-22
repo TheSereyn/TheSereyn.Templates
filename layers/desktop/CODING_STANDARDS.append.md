@@ -18,7 +18,7 @@
 - Function components and hooks. Keep components small, and move anything beyond display state into a hook or behind the preload API.
 - Every call to the .NET process has a loading, a failure and a result state in the interface.
 - Clean up in effects: a listener or subscription that an effect adds, its cleanup removes.
-- Styles use design tokens and component-scoped styles (the `css-design-system` skill).
+- Styles use design tokens, CUBE CSS and CSS Modules, and the theme follows the operating system unless the user picks one (the `css-design-system` skill and its `react.md`).
 
 ### Tests
 
