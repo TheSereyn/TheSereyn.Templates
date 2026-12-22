@@ -1,6 +1,6 @@
 # TheSereyn.Templates
 
-Composition workspace for project templates: a language-neutral Universal template and three .NET templates. Composes ordered layers of shared files into GitHub template repositories ready for AI-assisted development.
+Composition workspace for project templates: a language-neutral Universal template and four .NET templates. Composes ordered layers of shared files into GitHub template repositories ready for AI-assisted development.
 
 ## Downstream Templates
 
@@ -9,6 +9,7 @@ Composition workspace for project templates: a language-neutral Universal templa
 | **TheSereyn.Templates.MinimalApi** | Back-end only: Minimal API + Worker + shared contracts | [TheSereyn/TheSereyn.Templates.MinimalApi](https://github.com/TheSereyn/TheSereyn.Templates.MinimalApi) |
 | **TheSereyn.Templates.Blazor** | Full-stack: extends MinimalApi with Blazor skills and multi-frontend patterns | [TheSereyn/TheSereyn.Templates.Blazor](https://github.com/TheSereyn/TheSereyn.Templates.Blazor) |
 | **TheSereyn.Templates.CLI** | Command-line tools: System.CommandLine + Spectre.Console | [TheSereyn/TheSereyn.Templates.CLI](https://github.com/TheSereyn/TheSereyn.Templates.CLI) |
+| **TheSereyn.Templates.Desktop** | Windows and Linux desktop apps: Electron + React interface, business logic in .NET | [TheSereyn/TheSereyn.Templates.Desktop](https://github.com/TheSereyn/TheSereyn.Templates.Desktop) |
 | **TheSereyn.Templates.Universal** | Any stack: a small base-image dev container, and `/setup` adds your languages | [TheSereyn/TheSereyn.Templates.Universal](https://github.com/TheSereyn/TheSereyn.Templates.Universal) |
 
 ## What's Included
@@ -26,7 +27,7 @@ The .NET templates add:
 - **.NET 11 SDK** in the dev container
 - **MCP servers** — Microsoft Learn, NuGet (`.mcp.json`)
 - **Code quality** — Roslyn analyzers, `.editorconfig`, nullable reference types, TUnit
-- **Skills** — TUnit, code analyzers, the .NET security skills, and per-template skills (HTTP API and web security, Blazor and CSS, CLI)
+- **Skills** — TUnit, code analyzers, the .NET security skills, and per-template skills (HTTP API and web security, Blazor and CSS, CLI, desktop)
 
 ## Workspace Structure
 
@@ -36,9 +37,10 @@ TheSereyn.Templates/
 │   ├── universal/  # Language-neutral: AGENTS.md, CODING_STANDARDS.md, dev container
 │   ├── dotnet/     # .NET: SDK Dockerfile, build files, .NET skills
 │   ├── web/        # Web API section and web skills: MinimalApi and Blazor
-│   ├── ui/         # Browser tooling (Playwright) and CSS guidance: Blazor
+│   ├── ui/         # Browser tooling (Playwright) and CSS guidance: Blazor and Desktop
 │   ├── minimalapi/
 │   ├── blazor/
+│   ├── desktop/
 │   └── cli/        # Leaf layers: one per .NET template (Universal is universal alone)
 ├── templates.json  # Templates, their layers and downstream repos
 ├── compose.sh      # Applies each template's layers → output/<template>/
@@ -79,6 +81,7 @@ dev → PR → main → tag (v*) → compose-and-publish workflow
 ls output/TheSereyn.Templates.MinimalApi/
 ls output/TheSereyn.Templates.Blazor/
 ls output/TheSereyn.Templates.CLI/
+ls output/TheSereyn.Templates.Desktop/
 ls output/TheSereyn.Templates.Universal/
 
 # Validate the composed templates
@@ -93,7 +96,7 @@ After changing the features in `.devcontainer/devcontainer.json`, regenerate the
 
 ### Verifying the Dev Containers
 
-`verify-devcontainers.sh` starts the workspace, MinimalApi, Blazor and Universal dev containers, then checks inside the template containers that the installed tools match their manifests, builds throwaway `dotnet new` projects and checks their packages for known vulnerabilities. Pull requests that touch the dev containers or templates run the same script.
+`verify-devcontainers.sh` starts the workspace, MinimalApi, Blazor, Desktop and Universal dev containers, then checks inside the template containers that the installed tools match their manifests, builds throwaway `dotnet new` projects and checks their packages for known vulnerabilities. Pull requests that touch the dev containers or templates run the same script.
 
 Run it on the container host, not inside the dev container. It needs `jq`, Docker or Podman, and the Dev Container CLI (Node 22.12 or later):
 

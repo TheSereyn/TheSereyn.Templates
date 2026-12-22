@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **TheSereyn.Templates.Desktop**, a new template for Windows and Linux desktop apps with an Electron, React and TypeScript interface and business logic in .NET. It stacks `universal`, `dotnet`, `ui` and a new `desktop` layer, which adds agent guidance and coding standards for both halves, npm permissions and a `/setup` step for the app ID, target platforms and package formats. It ships no Electron or .NET projects and pins no Electron version. `verify-devcontainers.sh` has a `desktop` target
+
 ### Changed
 - **A new `ui` layer holds the browser tooling** that templates with a web-based interface share: the pinned Playwright tools, their dev container step, the Dependabot template and the browser automation guidance. Blazor stacks it between `web` and `blazor`, and its projects get the same files as before
 - **The `css-design-system` skill works for any UI framework.** The shared guidance moved to the `ui` layer, and the Blazor rules are now in `blazor.md` beside it

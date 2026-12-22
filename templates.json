@@ -30,6 +30,16 @@
     ]
   },
   {
+    "name": "desktop",
+    "repo": "TheSereyn/TheSereyn.Templates.Desktop",
+    "layers": [
+      "universal",
+      "dotnet",
+      "ui",
+      "desktop"
+    ]
+  },
+  {
     "name": "universal",
     "repo": "TheSereyn/TheSereyn.Templates.Universal",
     "layers": [

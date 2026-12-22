@@ -10,6 +10,7 @@ set -euo pipefail
 #   workspace    This repository's own .devcontainer/
 #   minimalapi   Composed MinimalApi output (CLI uses the same dev container)
 #   blazor       Composed Blazor output
+#   desktop      Composed Desktop output
 #   universal    Composed Universal output (base image, no language)
 #
 # These fail the run: container build or post-create, SDK version, tool versions
@@ -27,13 +28,13 @@ set -euo pipefail
 # Run it on the container host, not inside a dev container.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ALL_TARGETS=(workspace minimalapi blazor universal)
+ALL_TARGETS=(workspace minimalapi blazor desktop universal)
 TARGETS=("${ALL_TARGETS[@]}")
 DOCKER_PATH="docker"
 
 usage_error() {
   echo "Error: $1" >&2
-  echo "Usage: $0 [--only workspace|minimalapi|blazor|universal] [--docker-path <path>]" >&2
+  echo "Usage: $0 [--only workspace|minimalapi|blazor|desktop|universal] [--docker-path <path>]" >&2
   exit 2
 }
 
@@ -277,6 +278,7 @@ verify_target() {
     workspace) in_container 'bash validate.sh' || fail "validate.sh fails in the container" ;;
     minimalapi) check_project webapi; check_project console ;;
     blazor) check_project blazor ;;
+    desktop) check_project console ;;
   esac
 }
 
