@@ -203,18 +203,18 @@ export class Host {
 }
 ```
 
-The parts of `src/desktop/src/main/index.ts` that use it:
+The parts of `src/desktop/src/main/index.ts` that use it, with the window code from the `electron-security` skill in `window.ts`:
 
 ```ts
+import { Host } from './host'
+import { assertTrustedSender, createWindow, secureSession } from './window'
+
 const host = new Host()
 
-function assertMainFrame(event: IpcMainInvokeEvent): void {
-  if (event.senderFrame !== event.sender.mainFrame) throw new Error('Unexpected sender')
-}
-
 void app.whenReady().then(async () => {
+  secureSession()
   ipcMain.handle('orders:open', async (event, id: unknown) => {
-    assertMainFrame(event)
+    assertTrustedSender(event)
     if (!Number.isSafeInteger(id)) throw new Error('Invalid order id')
     return host.connection.sendRequest('orders/open', { id })
   })

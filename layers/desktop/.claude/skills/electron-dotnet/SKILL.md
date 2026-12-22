@@ -47,14 +47,13 @@ Without `--include-references false`, `dotnet sln add` also adds the projects th
 
 The generated app is a demo. Make these changes before building on it, in one commit:
 
-1. **Turn the renderer sandbox on.** In `src/main/index.ts`, change `sandbox: false` to `sandbox: true`.
+1. **Turn the renderer sandbox on and lock the window down.** The generated `createWindow` sets `sandbox: false`, opens any link and loads the page from `file://`. Replace it with the window code from the `electron-security` skill, which sets `sandbox: true`.
 2. **Replace the preload script.** It uses `@electron-toolkit/preload`, which a sandboxed preload cannot load, and which hands the page Electron's whole message API. Expose the app's own functions instead (see [connection.md](connection.md)), then run `npm uninstall @electron-toolkit/preload`.
 3. **Update what used it.** `App.tsx` and `components/Versions.tsx` call `window.electron`. Replace the demo content, and declare `window.api` in `src/preload/index.d.ts`.
-4. **Check links before opening them.** `setWindowOpenHandler` passes every URL to `shell.openExternal`. Open only `https:` links, and block page navigation with a `will-navigate` handler.
-5. **Set the app ID.** Use the one in the Project profile for `setAppUserModelId` in `src/main/index.ts` and `appId` in `electron-builder.yml`.
-6. **Remove macOS code**, unless macOS becomes a target.
-7. **Add tests:** `npm install -D vitest`, and a `test` script: `npm pkg set scripts.test="vitest run src"`.
-8. **Add the message library:** `npm install vscode-jsonrpc`.
+4. **Set the app ID.** Use the one in the Project profile for `setAppUserModelId` in `src/main/index.ts` and `appId` in `electron-builder.yml`.
+5. **Remove macOS code**, unless macOS becomes a target.
+6. **Add tests:** `npm install -D vitest`, and a `test` script: `npm pkg set scripts.test="vitest run src"`.
+7. **Add the message library:** `npm install vscode-jsonrpc`.
 
 Then add the app to `.github/dependabot.yml` (or `dependabot.yml.template`), next to the entry for `/.devcontainer`:
 
@@ -198,6 +197,6 @@ Also test by hand, once per change to the process code: end the host process whi
 |---------|-------|
 | The handshake times out | Something wrote to stdout before the messages, or the two halves use different framing |
 | `spawn ... ENOENT` in development | The host has not been built. Run `dotnet build` |
-| `module not found` from the preload script, or `window.api` is undefined | The sandboxed preload imports an npm package. It may import only `electron` and a few Node built-ins |
+| `module not found` from the preload script, or `window.api` is undefined | The sandboxed preload imports an npm package. It may import only `electron` |
 | `The SUID sandbox helper binary was found, but is not configured correctly` | Chromium's sandbox cannot start here. In the dev container, set `ELECTRON_DISABLE_SANDBOX=1`. Elsewhere, fix the cause |
 | Properties are missing in C# or TypeScript | The formatter does not use the web defaults |

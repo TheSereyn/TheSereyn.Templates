@@ -36,9 +36,17 @@ A change is done when the commands for the half it touches pass with no warnings
 
 The dev container suits the .NET code, the interface code and tests on a virtual display. Start anything that opens a window with `xvfb-run -a`, for example `ELECTRON_DISABLE_SANDBOX=1 xvfb-run -a npm run dev` (only in the container: its runtime blocks Chromium's process sandbox). It cannot show how the app behaves on a real desktop: windows and menus, tray icons, notifications, file dialogs, the credential store, installers and updates. Try those on Windows and Linux before a release, and say which of them you have not tried.
 
+### Desktop security
+
+- The renderer is untrusted. Keep the sandbox and context isolation on, and give it one preload function for each action, never raw IPC.
+- Every IPC handler checks who sent the message and validates its arguments. The host validates every message again.
+- Start processes with an argument array and no shell. The app opens no network port.
+- Secrets stay out of the renderer and go in the operating system's credential store. On Linux without one, do not save them.
+- `electron-security` has the code and the review checklist. Use it with `security-review-core`.
+
 ### Desktop skills
 
-`electron-dotnet`, and `css-design-system` with its React rules in `react.md`.
+`electron-dotnet`, `electron-security`, and `css-design-system` with its React rules in `react.md`.
 
 ### Desktop ask-first triggers
 

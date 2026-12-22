@@ -89,7 +89,7 @@ So put the dark tokens under the media query only. The `data-theme` attribute in
 nativeTheme.themeSource = settings.theme // 'system' until the user chooses
 
 ipcMain.handle('theme:set', (event, theme: unknown) => {
-  assertMainFrame(event)
+  assertTrustedSender(event)
   if (theme !== 'system' && theme !== 'light' && theme !== 'dark') throw new Error('Invalid theme')
   nativeTheme.themeSource = theme
   saveTheme(theme)

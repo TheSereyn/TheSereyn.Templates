@@ -23,7 +23,7 @@
 
 ## What's included
 
-.NET 11 with analyzers and TUnit, `AGENTS.md` and `CODING_STANDARDS.md`, Claude Code skills in `.claude/skills/` (setup, release gate, security review, compliance, Electron with .NET, CSS design system), Playwright, Matt Pocock's skills for the workflow, and the Microsoft Learn and NuGet MCP servers.
+.NET 11 with analyzers and TUnit, `AGENTS.md` and `CODING_STANDARDS.md`, Claude Code skills in `.claude/skills/` (setup, release gate, security review, compliance, Electron with .NET, Electron security, CSS design system), Playwright, Matt Pocock's skills for the workflow, and the Microsoft Learn and NuGet MCP servers.
 
 The template ships no Electron or .NET projects and pins no Electron version. You create both with the current tools, so they start up to date.
 
