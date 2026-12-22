@@ -16,6 +16,7 @@
       "universal",
       "dotnet",
       "web",
+      "ui",
       "blazor"
     ]
   },

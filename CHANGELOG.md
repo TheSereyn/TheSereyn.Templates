@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **A new `ui` layer holds the browser tooling** that templates with a web-based interface share: the pinned Playwright tools, their dev container step, the Dependabot template and the browser automation guidance. Blazor stacks it between `web` and `blazor`, and its projects get the same files as before
+
 ### Fixed
 - **The .NET templates no longer ignore `build/` and `packages/` folders**, where Electron projects keep icons and npm workspaces keep packages. TypeScript and JavaScript files use two-space indentation
 

@@ -36,6 +36,7 @@ TheSereyn.Templates/
 │   ├── universal/  # Language-neutral: AGENTS.md, CODING_STANDARDS.md, dev container
 │   ├── dotnet/     # .NET: SDK Dockerfile, build files, .NET skills
 │   ├── web/        # Web API section and web skills: MinimalApi and Blazor
+│   ├── ui/         # Browser tooling (Playwright) and CSS guidance: Blazor
 │   ├── minimalapi/
 │   ├── blazor/
 │   └── cli/        # Leaf layers: one per .NET template (Universal is universal alone)
