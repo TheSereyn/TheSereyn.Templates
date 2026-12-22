@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-22
+
 ### Added
 - **TheSereyn.Templates.Desktop**, a new template for Windows and Linux desktop apps with an Electron, React and TypeScript interface and business logic in .NET. It stacks `universal`, `dotnet`, `ui` and a new `desktop` layer, which adds agent guidance and coding standards for both halves, npm permissions and a `/setup` step for the app ID, target platforms and package formats. It ships no Electron or .NET projects and pins no Electron version. `verify-devcontainers.sh` has a `desktop` target
 - **`electron-dotnet` skill** in the Desktop template: creates the Electron and .NET projects with the current create commands, turns the renderer sandbox back on, and connects the halves with JSON-RPC over stdin and stdout. The `desktop` target of `verify-devcontainers.sh` creates a throwaway app the same way, builds it and opens its window
