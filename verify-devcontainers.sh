@@ -10,11 +10,13 @@ set -euo pipefail
 #   workspace    This repository's own .devcontainer/
 #   minimalapi   Composed MinimalApi output (CLI uses the same dev container)
 #   blazor       Composed Blazor output
+#   desktop      Composed Desktop output
 #   universal    Composed Universal output (base image, no language)
 #
 # These fail the run: container build or post-create, SDK version, tool versions
 # that differ from the manifests in .devcontainer/, a missing Claude Code CLI,
-# throwaway `dotnet new` + build, vulnerable packages, plugins from enabledPlugins
+# throwaway `dotnet new` + build, vulnerable packages, a throwaway Electron app that
+# does not build or open a window (desktop only), plugins from enabledPlugins
 # that post-create.sh did not install, gh older than 2.94, and validate.sh in the
 # workspace.
 # These only warn: outdated packages, `dotnet sdk check`.
@@ -27,13 +29,13 @@ set -euo pipefail
 # Run it on the container host, not inside a dev container.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ALL_TARGETS=(workspace minimalapi blazor universal)
+ALL_TARGETS=(workspace minimalapi blazor desktop universal)
 TARGETS=("${ALL_TARGETS[@]}")
 DOCKER_PATH="docker"
 
 usage_error() {
   echo "Error: $1" >&2
-  echo "Usage: $0 [--only workspace|minimalapi|blazor|universal] [--docker-path <path>]" >&2
+  echo "Usage: $0 [--only workspace|minimalapi|blazor|desktop|universal] [--docker-path <path>]" >&2
   exit 2
 }
 
@@ -258,6 +260,40 @@ check_project() {
   fi
 }
 
+# Create a throwaway app with the command that the electron-dotnet skill gives,
+# build it, and wait for its window on the virtual display. It runs from
+# verify/, because the create command does not make parent folders.
+check_electron_app() {
+  echo "--- npm create @quick-start/electron ---"
+  if ! in_container '
+    set -e
+    mkdir -p verify && cd verify
+    npm create --yes @quick-start/electron@latest desktop -- --template react-ts --skip
+    cd desktop
+    npm install --no-audit --no-fund
+    npm run build'; then
+    fail "the throwaway Electron app does not build"
+    return
+  fi
+
+  # The container runtime blocks the namespaces that Chromium's sandbox needs.
+  if ! in_container '
+    set -e
+    cd verify/desktop
+    cat > check-window.cjs <<"JS"
+const { app } = require("electron")
+app.on("browser-window-created", (_, window) => {
+  window.webContents.once("did-finish-load", () => {
+    console.log("Window opened: " + window.getTitle())
+    app.exit(0)
+  })
+})
+JS
+    ELECTRON_DISABLE_SANDBOX=1 timeout --kill-after=10 60 xvfb-run -a npx electron -r ./check-window.cjs .'; then
+    fail "the throwaway Electron app does not open a window"
+  fi
+}
+
 verify_target() {
   echo ""
   echo "=== Verifying $TARGET ==="
@@ -277,6 +313,7 @@ verify_target() {
     workspace) in_container 'bash validate.sh' || fail "validate.sh fails in the container" ;;
     minimalapi) check_project webapi; check_project console ;;
     blazor) check_project blazor ;;
+    desktop) check_project console; check_electron_app ;;
   esac
 }
 

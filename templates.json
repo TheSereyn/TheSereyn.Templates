@@ -16,6 +16,7 @@
       "universal",
       "dotnet",
       "web",
+      "ui",
       "blazor"
     ]
   },
@@ -26,6 +27,16 @@
       "universal",
       "dotnet",
       "cli"
+    ]
+  },
+  {
+    "name": "desktop",
+    "repo": "TheSereyn/TheSereyn.Templates.Desktop",
+    "layers": [
+      "universal",
+      "dotnet",
+      "ui",
+      "desktop"
     ]
   },
   {

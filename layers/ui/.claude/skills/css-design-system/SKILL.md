@@ -1,19 +1,21 @@
 ---
 name: "css-design-system"
-description: "CSS architecture for Blazor: design tokens, CUBE CSS with cascade layers, Blazor CSS isolation, dark theme and accessibility. Use when writing or reviewing any CSS or .razor.css file, adding a component style, or setting up the global stylesheets."
+description: "CSS architecture for any UI framework: design tokens, CUBE CSS with cascade layers, component-scoped styles, dark theme and accessibility. Use when writing or reviewing any CSS, adding or changing a component style (.razor.css, .module.css), or setting up the global stylesheets."
 ---
 
 # CSS Design System
 
 ## Overview
 
-This skill teaches AI agents how to make CSS architecture decisions in a Blazor project. It is guidance for the AI — not a deployable CSS framework or library.
+This skill teaches AI agents how to make CSS architecture decisions in a component-based UI. It is guidance for the AI — not a deployable CSS framework or library.
+
+**Read the framework file as well.** The rules for scoping component styles, file locations and theme switching depend on the UI framework. They are in a companion file beside this one, named after the framework (`blazor.md` or `react.md`). Read whichever is present before writing a component style. If there is none, scope styles with the framework's own mechanism and follow the rules here.
 
 The architecture has three pillars:
 
 1. **Design Tokens** — Every design value (colour, spacing, typography, radius, shadow) is a CSS custom property. No hardcoded values anywhere.
 2. **CUBE CSS** — Global CSS organised into Composition, Utility, Block, and Exception layers using `@layer`.
-3. **Blazor CSS Isolation** — Component-scoped styles in `.razor.css` files that reference global tokens via `var()`.
+3. **Component-scoped styles** — Each component's styles live in its own scoped file and reference global tokens via `var()`.
 
 **Why this architecture:** It solves the "inconsistent panel" problem. When every component reads from shared tokens (`var(--space-md)`, `var(--font-size-body)`, `var(--color-text)`), inconsistent margins, padding, or text sizes become structurally impossible. Scoped styles enforce visual identity per component; tokens enforce consistency across components.
 
@@ -48,32 +50,24 @@ Never define colours using hex, `rgb()`, or `hsl()`.
 
 ### Reference Token Set
 
-The complete starting token vocabulary (colour, spacing, typography, radius, shadow, motion) is in [tokens.md](tokens.md). Copy it into `wwwroot/css/_tokens.css` when setting up styles, and extend it there.
+The complete starting token vocabulary (colour, spacing, typography, radius, shadow, motion) is in [tokens.md](tokens.md). Copy it into `_tokens.css` when setting up styles, and extend it there.
 
 **Hard rule:** NEVER hardcode any design value. Always use `var(--token-name)`. If a needed token doesn't exist, add it to `_tokens.css` first.
 
 ## File Structure
 
-```
-wwwroot/
-└── css/
-    ├── app.css                ← Entry point. Imports all layers in order.
-    ├── _tokens.css            ← Design tokens (custom properties on :root)
-    ├── _base.css              ← Base element styles (reset, typography, links)
-    ├── _compositions.css      ← Layout primitives (stack, cluster, sidebar, grid, center)
-    └── _utilities.css         ← Small utility classes (visually-hidden, text-center, flow)
+The global styles sit together in one folder, whose location the framework file gives:
 
-Components/
-├── Layout/
-│   ├── MainLayout.razor
-│   └── MainLayout.razor.css   ← References tokens for app-level layout
-├── Shared/
-│   ├── NavMenu.razor
-│   └── NavMenu.razor.css      ← Scoped component styles
-└── Pages/
-    ├── Home.razor
-    └── Home.razor.css
 ```
+css/
+├── app.css                ← Entry point. Imports all layers in order.
+├── _tokens.css            ← Design tokens (custom properties on :root)
+├── _base.css              ← Base element styles (reset, typography, links)
+├── _compositions.css      ← Layout primitives (stack, cluster, sidebar, grid, center)
+└── _utilities.css         ← Small utility classes (visually-hidden, text-center, flow)
+```
+
+Each component's scoped style file sits beside the component.
 
 ### What goes in each file
 
@@ -84,7 +78,7 @@ Components/
 | `_base.css` | Element defaults | Reset, typography, links, form resets inside `@layer base` |
 | `_compositions.css` | Layout primitives | CUBE CSS compositions (`.stack`, `.cluster`, etc.) inside `@layer compositions` |
 | `_utilities.css` | Small helpers | Utility classes (`.visually-hidden`, `.flow`, etc.) inside `@layer utilities` |
-| `*.razor.css` | Component styles | Scoped styles that reference global tokens via `var()` |
+| Component style file | Component styles | Scoped styles that reference global tokens via `var()` |
 
 ## CSS Cascade Layers (`@layer`)
 
@@ -114,7 +108,7 @@ This guarantees: tokens are overridden by base styles, base by compositions, com
 
 ## CUBE CSS Methodology
 
-CUBE CSS organises CSS into four categories that map directly to how Blazor applications are structured.
+CUBE CSS organises CSS into four categories that map directly to how component-based applications are structured.
 
 ### Composition
 
@@ -200,11 +194,11 @@ Small, single-purpose helper classes for common adjustments. Keep this set small
 
 ### Block
 
-Blocks are Razor components with their `.razor.css` scoped styles. Blazor CSS isolation handles scoping automatically — no naming conventions needed. Blocks reference global tokens and compose with layout primitives.
+Blocks are components with their own scoped style file. The framework's scoping keeps the styles to that component, so no naming convention is needed. Blocks reference global tokens and compose with layout primitives.
 
 ```css
-/* Button.razor.css */
-button {
+/* The Button component's scoped styles */
+.button {
   padding: var(--space-xs) var(--space-md);
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-medium);
@@ -225,60 +219,33 @@ button {
 Modifier classes for rare variations of a block. Use data attributes or modifier classes applied to the component's root element:
 
 ```css
-/* Button.razor.css */
-button[data-variant="primary"] {
+/* The Button component's scoped styles */
+.button[data-variant="primary"] {
   background-color: var(--color-primary);
   color: white;
 }
 
-button[data-variant="danger"] {
+.button[data-variant="danger"] {
   background-color: var(--color-danger);
   color: white;
 }
 ```
 
-## Blazor CSS Isolation Rules
+## Component Style Rules
 
-### Every Component Has a `.razor.css` File
+- **Reference tokens, never hardcode values:**
 
-This is required, not optional. Every `.razor` file must have a corresponding `.razor.css` file with its scoped styles.
+  ```css
+  /* ✅ Correct */
+  .card { padding: var(--space-md); border-radius: var(--radius-md); }
 
-### How Isolation Works
+  /* ❌ Wrong */
+  .card { padding: 16px; border-radius: 8px; }
+  ```
 
-1. Create `MyComponent.razor.css` alongside `MyComponent.razor`
-2. At build time, Blazor rewrites selectors by appending a unique attribute `[b-{hash}]`
-3. Styles in the `.razor.css` file only apply to elements rendered by that component
-4. All scoped CSS is bundled into `{AssemblyName}.styles.css`
-
-### Scoped Styles Reference Global Tokens
-
-Scoped styles use `var()` to reference design tokens. Never hardcode values in `.razor.css` files:
-
-```css
-/* ✅ Correct */
-.card { padding: var(--space-md); border-radius: var(--radius-md); }
-
-/* ❌ Wrong */
-.card { padding: 16px; border-radius: 8px; }
-```
-
-### `::deep` Is a Last Resort
-
-`::deep` pierces isolation to style child component elements. It breaks encapsulation.
-
-**Acceptable uses:**
-- Styling third-party component internals that expose no other API
-- Styling dynamically rendered HTML (e.g., Markdown output)
-
-**Always prefer:** Passing CSS classes via parameters, using design tokens that cascade naturally, or restructuring the component hierarchy.
-
-### Global Styles Must Not Contain Component-Specific CSS
-
-If a style applies only to one component, it belongs in that component's `.razor.css` file — not in `_base.css`, `_compositions.css`, or `_utilities.css`.
-
-### Token Cascade
-
-CSS custom properties cascade through Blazor isolation boundaries. A token defined on `:root` is available in every `.razor.css` file. This is the mechanism that makes the design system work — tokens flow down the component tree without any special wiring.
+- **Keep component styles out of the global files.** A style that applies to one component belongs in that component's scoped file, not in `_base.css`, `_compositions.css` or `_utilities.css`.
+- **Tokens cross the scoping boundary.** CSS custom properties defined on `:root` cascade into every scoped file, with no wiring. This is what makes the design system work.
+- **Do not reach into a child component's styles.** Pass a class or a variant, or let a token cascade.
 
 ## Modern CSS Features
 
@@ -342,17 +309,6 @@ Respect the user's OS-level colour scheme as the initial default using `prefers-
 
 The `:not([data-theme="light"])` selector ensures the system preference yields to an explicit user choice.
 
-### Toggling via Blazor
-
-Set the `data-theme` attribute on `<html>` via JS interop:
-
-```csharp
-// In a Blazor component or service
-await JSRuntime.InvokeVoidAsync("document.documentElement.setAttribute", "data-theme", "dark");
-```
-
-Store the user's preference in `localStorage` and apply it on page load to prevent flash of incorrect theme.
-
 ## Accessibility
 
 ### WCAG 2.1 AA — Minimum Baseline
@@ -403,32 +359,31 @@ Use `:focus-visible` for focus indicators, not `:focus`. This ensures keyboard u
 
 1. Never hardcode any design value — always use `var(--token-name)`.
 2. If a needed token doesn't exist, add it to `_tokens.css` first.
-3. Component styles go in `.razor.css` files — not in global CSS.
+3. Component styles go in the component's scoped style file — not in global CSS.
 4. Global styles go in the appropriate layer file.
 5. Use CSS Grid or Flexbox for all layout — no floats, no positional hacks.
 6. Use logical properties (`margin-inline`, `padding-block`) over physical properties.
 7. Use `oklch()` for colour definitions, `color-mix()` for tints/shades.
 8. Respect `@layer` ordering — never add styles outside declared layers.
-9. Every Razor component must have a `.razor.css` file.
-10. Maintain WCAG 2.1 AA contrast ratios.
+9. Maintain WCAG 2.1 AA contrast ratios.
 
 ## Anti-Patterns (MUST NOT)
 
 1. Do not import CSS frameworks (Bootstrap, Tailwind, Foundation, etc.).
 2. Do not use `!important` (cascade layers eliminate the need — the only exception is `prefers-reduced-motion`).
-3. Do not use BEM naming (Blazor CSS isolation handles scoping).
+3. Do not use BEM naming (component scoping makes it unnecessary).
 4. Do not use media queries for component-level responsiveness — use container queries.
 5. Do not hardcode hex/rgb/hsl colours — use `oklch()` tokens.
 6. Do not create inline styles.
-7. Do not use `::deep` as a first option.
-8. Do not use `@scope` yet (Baseline 2025 — too new; Blazor isolation already handles scoping).
-9. Do not use anchor positioning (no Firefox support).
+7. Do not use `@scope` yet (Baseline 2025 — too new; component scoping already covers it).
+8. Do not use anchor positioning (no Firefox support).
 
 ## CSS Code Review Checklist
 
 - [ ] All design values use `var(--token-name)` — no hardcoded values
 - [ ] New tokens added to `_tokens.css`, not ad-hoc in component files
-- [ ] Component styles are in `.razor.css`, not global CSS
+- [ ] Component styles are in the component's scoped file, not global CSS
+- [ ] The framework file's rules are followed
 - [ ] `@layer` ordering is maintained
 - [ ] Layout uses Grid or Flexbox only
 - [ ] Logical properties used (`margin-inline` not `margin-left`)
@@ -461,12 +416,6 @@ Use `:focus-visible` for focus indicators, not `:focus`. This ensures keyboard u
 - [CSS Grid](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout)
 - [Flexbox](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_flexible_box_layout)
 - [`@scope`](https://developer.mozilla.org/en-US/docs/Web/CSS/@scope)
-
-### Blazor CSS Isolation
-
-- [Microsoft Learn — Blazor CSS Isolation](https://learn.microsoft.com/en-us/aspnet/core/blazor/components/css-isolation)
-- [Clean CSS Architecture for Blazor](https://codingwithdavid.blogspot.com/2025/04/structuring-css-in-blazor-applications.html)
-- [Styling Blazor Child Components (::deep)](https://jonathancrozier.com/blog/styling-blazor-child-components-with-css-isolation-what-you-really-need-to-know)
 
 ### Learning Resources
 

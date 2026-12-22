@@ -26,7 +26,6 @@ nupkg/
 [Rr]eleases/
 x64/
 x86/
-build/
 bld/
 [Bb]in/
 [Oo]bj/
@@ -46,8 +45,6 @@ _ReSharper*/
 # NuGet
 *.nupkg
 *.snupkg
-**/packages/*
-!**/packages/build/
 *.nuget.props
 *.nuget.targets
 project.lock.json

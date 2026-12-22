@@ -117,7 +117,7 @@ A bio stored as raw HTML and rendered with `@((MarkupString)user.Bio)` renders a
 | Hardcoded secret in source code | Critical | Move to `dotnet user-secrets` (development) and Azure Key Vault or an environment variable (production). Rotate the exposed secret immediately. |
 | Raw SQL string concatenation | High | Use EF Core LINQ, `FromSql` with interpolated parameters, or Dapper parameters. Never pass interpolated user input to `FromSqlRaw`. |
 | CORS allows wildcard origin in production | Medium | Restrict `AllowAnyOrigin()` to development. Use `WithOrigins(...)` with explicit allowed origins in production. |
-| No CSP header configured | Medium | Add `Content-Security-Policy` in middleware. Start with a restrictive policy and loosen as needed (see `browser-security-headers`). |
+| No CSP header configured | Medium | Add `Content-Security-Policy` in middleware. Start with a restrictive policy and loosen as needed (see `browser-security-headers` in the web templates). |
 | Verbose error messages in production | Medium | Configure `app.UseExceptionHandler()` and Problem Details for production. Never return raw exception details to clients. |
 | No rate limiting on auth endpoints | Medium | Add `AddRateLimiter` with a fixed-window or token-bucket policy on login, registration and reset endpoints. |
 | Secrets logged in application output | High | Audit `ILogger` calls. Never log tokens, passwords, connection strings, or API keys. Use structured logging with redaction (`Microsoft.Extensions.Compliance.Redaction`). |
