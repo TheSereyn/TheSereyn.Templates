@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **The .NET templates no longer ignore `build/` and `packages/` folders**, where Electron projects keep icons and npm workspaces keep packages. TypeScript and JavaScript files use two-space indentation
+
 ## [0.6.0] - 2026-12-21
 
 ### Breaking — Claude-first templates
