@@ -102,7 +102,7 @@ updates:
 
   # package.json
   - package-ecosystem: "npm"
-    directory: "/layers/blazor/.devcontainer"
+    directory: "/layers/ui/.devcontainer"
     schedule:
       interval: "weekly"
       day: "monday"

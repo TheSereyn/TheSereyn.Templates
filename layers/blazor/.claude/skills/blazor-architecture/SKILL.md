@@ -140,7 +140,7 @@ Check the details for the version in use in [What's new in ASP.NET Core](https:/
 
 ## Styling
 
-Styles follow the `css-design-system` skill: design tokens, CUBE CSS and a `.razor.css` file per component.
+Styles follow the `css-design-system` skill and its `blazor.md`: design tokens, CUBE CSS and a `.razor.css` file per component.
 
 ## References
 

@@ -27,9 +27,9 @@ layer. See `.claude/skills/template-management` for the details and
 - The downstream template repos are generated outputs. Never change them
   directly. Fix them here, and the fix ships with the next release.
 - Branch from `dev` and open pull requests into `dev`. Never push to `main`.
-- Never create or push a version tag, and never run the publish workflow.
-  A tag on `main` publishes to every downstream repo. Releases happen only
-  when the maintainer asks for one.
+- Create a version tag, push it or create a GitHub release only when the
+  maintainer asks for that release. A tag on `main` publishes to every
+  downstream repo. Never run the publish workflow by hand.
 - Use conventional commit messages (`feat:`, `fix:`, `chore:`, `docs:`).
 - Add no agent attribution to commits, pull requests or issues: no
   Co-Authored-By trailers, footers or session links. The repos are public.

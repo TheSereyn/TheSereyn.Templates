@@ -2,7 +2,7 @@
 
 ## CSS Nesting
 
-Reduce repetition in `.razor.css` files. Nest related selectors using `&`:
+Reduce repetition in component style files. Nest related selectors using `&`:
 
 ```css
 .card {
@@ -13,7 +13,7 @@ Reduce repetition in `.razor.css` files. Nest related selectors using `&`:
 }
 ```
 
-**When to use:** Always in `.razor.css` files for related selectors.
+**When to use:** Always in component style files for related selectors.
 **Baseline:** Chrome 120+, Firefox 117+, Safari 17.2+ (Dec 2023).
 
 ## Container Queries

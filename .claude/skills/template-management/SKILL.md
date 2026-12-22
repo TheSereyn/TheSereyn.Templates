@@ -10,7 +10,7 @@ description: "How to manage TheSereyn.Templates: layers, the compose rules, addi
 Each template is an ordered list of layers in `templates.json`:
 
 ```json
-{ "name": "blazor", "repo": "TheSereyn/TheSereyn.Templates.Blazor", "layers": ["universal", "dotnet", "web", "blazor"] }
+{ "name": "blazor", "repo": "TheSereyn/TheSereyn.Templates.Blazor", "layers": ["universal", "dotnet", "web", "ui", "blazor"] }
 ```
 
 `universal` is the bottom layer of every template: it holds `AGENTS.md`,
@@ -27,8 +27,8 @@ between templates.
 1. **Add or replace** — a file at a new path is added; a file at a path a
    lower layer already filled replaces it.
 2. **Append** — `NAME.append.md` is appended to `NAME.md`, after a blank
-   line. Appends stack: with layers `universal, dotnet, web, blazor`,
-   `AGENTS.md` is universal's, then the dotnet, web and blazor appends. With no `NAME.md` below it,
+   line. Appends stack: with layers `universal, dotnet, web, ui, blazor`,
+   `AGENTS.md` is universal's, then the dotnet, web, ui and blazor appends. With no `NAME.md` below it,
    the file becomes `NAME.md`.
 3. **JSON merge** — `NAME.merge.json` is deep-merged into `NAME.json` with
    jq. Objects merge key by key, arrays are joined (an item already in the
@@ -48,7 +48,7 @@ Within one layer, plain files are copied before appends and merges run.
 |---------|----------|
 | Every template | `layers/universal/` |
 | Every template on the same stack | the lowest shared layer (for example `layers/dotnet/`) |
-| Some templates (for example the web ones) | a shared layer they all list (for example `layers/web/`) |
+| Some templates (for example the web ones, or those with a browser-based UI) | a shared layer they all list (for example `layers/web/` or `layers/ui/`) |
 | One template | its own leaf layer (`layers/<template>/`) |
 | Extra lines for a Markdown file a lower layer owns | `NAME.append.md` in the higher layer |
 | Extra keys or array items for a JSON file a lower layer owns | `NAME.merge.json` in the higher layer |
@@ -61,6 +61,7 @@ the same skill.
 Some files are built from pieces that layers add, using the add rule alone:
 
 - **`/setup` steps** — `.claude/skills/setup/SKILL.md` (universal) runs every file in `.claude/skills/setup/steps/` in name order. A layer adds a step by adding a file there, numbered to fall in the right place (for example `layers/dotnet/.claude/skills/setup/steps/30-dotnet.md`). The universal steps are `10-identity`, `20-stack`, `25-languages` (only when no language layer set up the container), `40-compliance`, `50-github`, `80-readme` and `90-check-and-commit`.
+- **CSS framework rules** — the `css-design-system` skill (ui) holds the shared CSS guidance. A layer for one UI framework adds its rules as a file named after the framework in the same folder (for example `blazor.md`).
 - **Dev container setup** — `.devcontainer/post-create.sh` (universal) runs the shared setup, installs the plugins in `enabledPlugins`, then runs each `.devcontainer/post-create.d/*.sh` in name order (for example `20-dotnet.sh`, `50-playwright.sh`).
 - **Plugins** — a layer enables a plugin by adding it to `enabledPlugins` in `.claude/settings.merge.json`. `post-create.sh` installs it.
 
