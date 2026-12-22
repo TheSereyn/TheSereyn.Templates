@@ -46,7 +46,7 @@ The dev container suits the .NET code, the interface code and tests on a virtual
 
 ### Desktop skills
 
-`electron-dotnet`, `electron-security`, and `css-design-system` with its React rules in `react.md`.
+`electron-dotnet`, `electron-security`, `desktop-packaging` (installers, signing, updates and CI), and `css-design-system` with its React rules in `react.md`.
 
 ### Desktop ask-first triggers
 

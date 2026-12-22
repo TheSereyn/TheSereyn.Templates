@@ -95,7 +95,7 @@ If the host uses `Microsoft.Extensions.Logging`, send every console log to stder
 
 ## Main process
 
-`src/desktop/src/main/host.ts` starts, stops and restarts the host. In a packaged app the host is in the app's resources folder, where the packaging configuration puts it.
+`src/desktop/src/main/host.ts` starts, stops and restarts the host. In a packaged app the host is in the app's resources folder, where the packaging configuration puts it (see `desktop-packaging`).
 
 ```ts
 import { app } from 'electron'
