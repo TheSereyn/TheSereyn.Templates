@@ -51,7 +51,9 @@ onProgress: (callback) => ipcRenderer.on('job:progress', callback)
 
 // ✅ Right: one function for each action, and only the data crosses
 contextBridge.exposeInMainWorld('api', {
-  openOrder: (id: number): Promise<Order> => ipcRenderer.invoke('orders:open', id),
+  orders: {
+    open: (id: number): Promise<Result<Order>> => ipcRenderer.invoke('orders:open', id)
+  },
   onProgress: (callback: (percent: number) => void): (() => void) => {
     const listener = (_event: unknown, percent: number): void => callback(percent)
     ipcRenderer.on('job:progress', listener)
@@ -84,17 +86,18 @@ Every handler checks the sender, then the payload. TypeScript types do not exist
 ipcMain.handle('files:open', (_event, path: string) => shell.openPath(path))
 
 // ✅ Right
-ipcMain.handle('orders:open', async (event, id: unknown) => {
+ipcMain.handle('orders:open', (event, id: unknown) => {
   assertTrustedSender(event) // compares event.senderFrame.origin with the app's own
   if (!Number.isSafeInteger(id)) throw new Error('Invalid order id')
-  return host.connection.sendRequest('orders/open', { id })
+  // parseOrder keeps the known properties; toResult replaces an error's message with a code
+  return toResult(async () => parseOrder(await host.connection.sendRequest('orders/open', { id })))
 })
 ```
 
 - Compare the frame's **origin**, not its URL, and not with `startsWith`. `senderFrame` can be null when the frame has gone: treat that as untrusted.
 - `shell.openExternal` and `shell.openPath` can start programs. Pass `openExternal` only a parsed URL with an allowed scheme. Do not call `openPath` with anything that came from the page.
 - Block navigation and new windows, as [window.md](window.md) does.
-- Return only what the interface needs. Do not send stack traces, file paths or whole host responses to the page.
+- Return only what the interface needs. Do not send error messages, stack traces, file paths or unparsed host responses to the page. `connection.md` in `electron-dotnet` has `parseOrder` and `toResult`.
 
 ## The .NET process
 
@@ -166,7 +169,7 @@ Electron chooses the backend from the desktop environment's name, so the check c
   | `enableCookieEncryption` | `true` | Encrypts cookies on disk. It cannot be turned off again without losing them |
   | `grantFileProtocolExtraPrivileges` | `false` | The app uses `app://`, so `file://` needs no extra rights |
 
-  Playwright needs the debugger that `enableNodeCliInspectArguments: false` removes, so it cannot drive the release build. Run the Playwright tests on a build without the fuses, and start the release build by hand.
+  Playwright needs the debugger that `enableNodeCliInspectArguments: false` removes, so it cannot drive the release build. Run the Playwright tests on a build with that fuse left on (see `desktop-packaging`), and start the release build by hand.
 - **Never ship `--no-sandbox`** or set `ELECTRON_DISABLE_SANDBOX` in a start script, desktop file or package. To find out whether a package runs without the sandbox, check `app.commandLine.hasSwitch('no-sandbox')` and log a warning.
 - **Updates** run with the user's rights. They must come over HTTPS from a place that only the project can publish to, and be signed where the platform supports it.
 - **Stay on a supported Electron version.** Each one bundles its own Chromium, so an old Electron has publicly known browser vulnerabilities.

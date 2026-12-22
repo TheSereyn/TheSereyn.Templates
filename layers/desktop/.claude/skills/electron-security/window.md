@@ -48,11 +48,16 @@ export function createWindow(): BrowserWindow {
     webPreferences: { preload: join(__dirname, '../preload/index.js'), sandbox: true }
   })
   window.webContents.setWindowOpenHandler(({ url }) => {
-    if (URL.canParse(url) && new URL(url).protocol === 'https:') void shell.openExternal(url)
+    if (URL.canParse(url) && new URL(url).protocol === 'https:') {
+      shell.openExternal(url).catch(console.error)
+    }
     return { action: 'deny' }
   })
-  window.webContents.on('will-navigate', (event) => event.preventDefault())
-  void window.loadURL(devUrl ?? `${APP_ORIGIN}/index.html`)
+  // Reloading the same page is allowed, because Vite does it during development.
+  window.webContents.on('will-navigate', (event) => {
+    if (event.url !== window.webContents.getURL()) event.preventDefault()
+  })
+  window.loadURL(devUrl ?? `${APP_ORIGIN}/index.html`).catch(console.error)
   return window
 }
 ```
@@ -61,19 +66,7 @@ What each part does:
 
 - **`app://` instead of `file://`.** A page on `file://` can read any file the user can, and has no usable origin. A page on `app://ui` has a real origin, so the content security policy's `'self'` and the sender check both work. The handler serves files from the renderer's build output only.
 - **Permissions.** The page gets no camera, microphone, location, notifications or clipboard reading. When a feature needs one, allow that permission by name.
-- **Links.** Only `https:` links leave the app, in the user's browser. The page itself never navigates away. `loadURL` is not affected by the `will-navigate` handler, and neither is Vite's hot reload.
+- **Links.** Only `https:` links leave the app, in the user's browser. The page itself can reload, but never navigates away. `loadURL` is not affected by the `will-navigate` handler.
 - **Development.** The page comes from Vite's server on `localhost`, so the trusted origin is that server's. `app.isPackaged` makes sure that a packaged app never reads the address from the environment.
 
-Use it in `index.ts`:
-
-```ts
-void app.whenReady().then(async () => {
-  secureSession()
-  ipcMain.handle('orders:open', async (event, id: unknown) => {
-    assertTrustedSender(event)
-    // … validate, then call the host
-  })
-  // … start the host
-  createWindow()
-})
-```
+`connection.md` in the `electron-dotnet` skill uses it: `secureSession()` when the app is ready, `assertTrustedSender(event)` first in every `ipcMain` handler, then `createWindow()`.

@@ -49,10 +49,10 @@ The generated app is a demo. Make these changes before building on it, in one co
 
 1. **Turn the renderer sandbox on and lock the window down.** The generated `createWindow` sets `sandbox: false`, opens any link and loads the page from `file://`. Replace it with the window code from the `electron-security` skill, which sets `sandbox: true`.
 2. **Replace the preload script.** It uses `@electron-toolkit/preload`, which a sandboxed preload cannot load, and which hands the page Electron's whole message API. Expose the app's own functions instead (see [connection.md](connection.md)), then run `npm uninstall @electron-toolkit/preload`.
-3. **Update what used it.** `App.tsx` and `components/Versions.tsx` call `window.electron`. Replace the demo content, and declare `window.api` in `src/preload/index.d.ts`.
+3. **Update what used it.** `App.tsx` and `components/Versions.tsx` call `window.electron`. Replace the first with the component in [connection.md](connection.md), delete the second, and declare `window.api` in `src/preload/index.d.ts`.
 4. **Set the app ID.** Use the one in the Project profile for `setAppUserModelId` in `src/main/index.ts` and `appId` in `electron-builder.yml`.
 5. **Remove macOS code**, unless macOS becomes a target.
-6. **Add tests:** `npm install -D vitest`, and a `test` script: `npm pkg set scripts.test="vitest run src"`.
+6. **Add tests:** `npm install -D vitest`, and a `test` script: `npm pkg set scripts.test="vitest run src"`. The script fails while there are no tests. [connection.md](connection.md) has the first one.
 7. **Add the message library:** `npm install vscode-jsonrpc`.
 
 Then add the app to `.github/dependabot.yml` (or `dependabot.yml.template`), next to the entry for `/.devcontainer`:
@@ -99,19 +99,14 @@ Use `ELECTRON_DISABLE_SANDBOX` only inside the container. Never put it, or `--no
 | **Start** | `spawn` with an argument array and `shell: false`. The first call is the handshake, with a timeout. Start the host before the first window |
 | **Version handshake** | Both halves hold a protocol version. The host refuses a different one. Raise it with every breaking change to a message. It catches a stale build in development and a broken install |
 | **Stop** | Electron closes the host's stdin. The host sees the end of the stream and exits. Kill it only if it has not exited after a few seconds. If Electron crashes, the stream closes too, so no host is left behind |
-| **Restart** | After a crash, start the host again, a limited number of times per minute. Calls that were waiting fail, and the host's memory is gone: tell the interface, and let the user retry. Do not repeat a call automatically unless running it twice is harmless |
+| **Restart** | After a crash, start the host again, a limited number of times per minute. Calls that were waiting fail, and the host's memory is gone: `Host` reports each change of state, so the interface can say so and let the user retry. Do not repeat a call automatically unless running it twice is harmless |
 | **Cancellation** | Pass a `CancellationToken` from `vscode-jsonrpc` as the last argument of `sendRequest`. It arrives as the `CancellationToken` parameter in C#, and the call fails with code `-32800` |
 | **Errors** | Throw `LocalRpcException` with an `ErrorCode` for a failure the interface handles. Any other exception reaches the main process with its message, so do not put secrets in exception messages |
 | **Heavy output** | Let the interface ask for the next batch, so a slow interface slows the producer. See below |
 
 ### Errors on the way to the renderer
 
-`ipcMain.handle` passes only an error's message to the renderer, and drops its code. For a failure the interface handles, catch the error in the main process and return a result the interface can check:
-
-```ts
-type Result<T> = { ok: true; value: T } | { ok: false; code: number }
-```
-
+`ipcMain.handle` passes only an error's message to the renderer, and drops its code. So a handler catches the error, logs it, and returns a `Result` with the code (`toResult` in [connection.md](connection.md)). The interface turns the code into words for the user.
 ### Heavy output
 
 Do not send a notification for each line of a log or each row of a large result. Nothing slows the sender down, so messages pile up in memory and the window stops responding. Let the host write to a bounded channel, and let the interface ask for batches:
@@ -143,7 +138,7 @@ The producer awaits `_output.Writer.WriteAsync`, which waits while the channel i
 
 1. Add the request and response records to `{{NAMESPACE}}.Contracts`.
 2. Add a method with `[JsonRpcMethod("feature/action", UseSingleObjectParameterDeserialization = true)]` to the host. It validates the request and calls the feature. The rules stay in the feature project.
-3. Add the call in the main process, behind an `ipcMain.handle` that checks the sender and validates what the renderer sent.
+3. Add its type and a parser to `src/shared/messages.ts`, then the call in the main process, behind an `ipcMain.handle` that checks the sender, validates what the renderer sent, and parses what the host returned.
 4. Add one function to the preload API.
 5. Test the feature in C#, and the interface against a fake `window.api`.
 
@@ -176,7 +171,7 @@ test('opens a window and reaches the .NET process', async () => {
   })
   const window = await app.firstWindow()
   // Use the window as a user would, on something that needs the host.
-  await expect(window.getByText('Connected')).toBeVisible()
+  await expect(window.getByText('Order 7')).toBeVisible()
   await app.close()
 })
 ```

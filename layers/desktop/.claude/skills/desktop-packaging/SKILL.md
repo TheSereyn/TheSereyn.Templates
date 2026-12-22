@@ -9,7 +9,7 @@ Takes a working app (see `electron-dotnet`) to a Windows installer, an AppImage 
 
 **Check the version first.** This skill was tested with electron-builder 26. The website shows the documentation for the next major version by default, and defaults differ between the two. For version 26, use the pages under <https://www.electron.build/v26/docs/configuration>.
 
-**What has been tested:** the AppImage and Flatpak steps, by building both and starting each app with its .NET host. **Not tested:** code signing, installing an update, and running the Windows installer on a real desktop. Tell the user which steps are new to the project, and try each one before a release depends on it.
+**What has been tested:** the Windows installer, the AppImage and the Flatpak, built on GitHub-hosted runners. Each app started, reached its .NET host, and had the fuses below. The Windows app also installed, closed with its host, and uninstalled. **Not tested:** code signing, installing an update, and any package on a real desktop. Tell the user which steps are new to the project, and try each one before a release depends on it.
 
 ## Prepare the app
 
@@ -31,7 +31,7 @@ dotnet publish src/{{NAMESPACE}}.Host -c Release -r linux-x64 --self-contained -
 dotnet publish src/{{NAMESPACE}}.Host -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o artifacts/host/win-x64
 ```
 
-The folder names match electron-builder's `${os}-${arch}`, and Git ignores `artifacts/`. `extraResources` copies the right one into the app's resources folder as `host`, where `hostPath()` in `host.ts` looks for it. A single file is also a single file to sign. Do not turn on trimming or Native AOT without testing every message: StreamJsonRpc and the JSON serializer use reflection.
+The folder names match electron-builder's `${os}-${arch}`, and Git ignores `artifacts/`. `extraResources` copies the right one into the app's resources folder as `host`, where `hostPath()` in `index.ts` looks for it. A single file is also a single file to sign. Do not turn on trimming or Native AOT without testing every message: StreamJsonRpc and the JSON serializer use reflection.
 
 ## Configure electron-builder
 
@@ -188,16 +188,23 @@ electron-builder signs every `.exe`, including the .NET host in `extraResources`
 The Windows installer and the AppImage can update themselves with [electron-updater](https://www.electron.build/v26/docs/features/auto-update). It is a new dependency, and it contacts a server from the user's machine, so ask first.
 
 1. `npm install electron-updater`, and set `publish` to where the releases are, for example `provider: github` with `owner` and `repo`. The build then also writes `latest.yml` and `latest-linux.yml`, which must be published with the packages.
-2. Start it only in the packages that it supports:
+2. Start it only in the packages that it supports. Ask the user before downloading, and **stop the .NET host before installing**, because Windows cannot replace a program that is running. `quitAndInstall()` starts the installer before the app's `before-quit` handler runs, so that handler is too late:
 
    ```ts
-   if (app.isPackaged && (process.platform === 'win32' || process.env['APPIMAGE'])) {
-     autoUpdater.autoDownload = false // ask the user first
-     void autoUpdater.checkForUpdates()
+   import electronUpdater from 'electron-updater'
+
+   /** Call it after the window opens. Handle its rejection: the user may be offline. */
+   export async function offerUpdate(host: Host, ask: (version: string) => Promise<boolean>): Promise<void> {
+     if (!app.isPackaged || (process.platform !== 'win32' && !process.env['APPIMAGE'])) return
+     const { autoUpdater } = electronUpdater
+     autoUpdater.autoDownload = false
+     const update = await autoUpdater.checkForUpdates()
+     if (!update?.isUpdateAvailable || !(await ask(update.updateInfo.version))) return
+     await autoUpdater.downloadUpdate()
+     await host.stop()
+     autoUpdater.quitAndInstall()
    }
    ```
-
-3. Stop the .NET host before installing, or Windows cannot replace its file. `autoUpdater.quitAndInstall()` quits the app, which runs the `before-quit` handler from `electron-dotnet`.
 
 **An update runs with the user's rights, so its source must be trusted.** What electron-updater checks:
 
@@ -297,9 +304,13 @@ Do this for each format, on a real desktop, before a release:
 - [ ] `npx @electron/fuses read --app <executable>` shows the fuses as configured
 - [ ] **Windows:** the signatures are valid; install, start, update over the previous version, and uninstall
 - [ ] **AppImage:** it starts on a system without FUSE 2, and the log shows whether Chromium's sandbox is on
-- [ ] **Flatpak:** `flatpak info --user -M <app ID>` lists only the intended permissions
+- [ ] **Flatpak:** `flatpak info --user -M <app ID>` lists only the intended permissions. `fallback-x11` also shows as `x11`
 
-Playwright cannot drive a package that has the fuses above (see `electron-security`). For an automated test of a package, build one without them, using `--config.electronFuses=null`, and pass its path to Playwright as `executablePath`. Never publish that build.
+Playwright cannot drive a package that has the fuses above (see `electron-security`). For an automated test of a package, build one with that single fuse changed, and pass the program in `dist/linux-unpacked` or `dist/win-unpacked` to Playwright as `executablePath`, in place of `args`. Never publish that build:
+
+```bash
+npx electron-builder --dir --publish never --config.electronFuses.enableNodeCliInspectArguments=true
+```
 
 ## Common problems
 

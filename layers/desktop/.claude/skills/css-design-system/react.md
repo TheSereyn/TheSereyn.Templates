@@ -60,7 +60,7 @@ export function OrderList({ variant }: OrderListProps): React.JSX.Element {
   <div className={styles.bar} style={{ '--progress': `${percent}%` } as React.CSSProperties} />
   ```
 
-  This is the one use of the `style` prop.
+  This is the one exception to the rule against inline styles in SKILL.md.
 - Do not copy token values into TypeScript. If a canvas or a chart needs one, read it with `getComputedStyle(document.documentElement).getPropertyValue('--color-primary')`, and read it again when the theme changes.
 
 ## Theme Switching
