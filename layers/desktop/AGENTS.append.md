@@ -2,7 +2,7 @@
 
 This template builds Windows and Linux desktop apps. The interface is Electron, React and TypeScript, and the business logic is C# in a separate .NET process. The rules for both halves are in the Desktop section of [CODING_STANDARDS.md](CODING_STANDARDS.md).
 
-The template ships no Electron or .NET projects and pins no Electron version. Create them with the current create commands when the first slice needs them.
+The template ships no Electron or .NET projects and pins no Electron version. Create them with the current create commands when the first slice needs them: the `electron-dotnet` skill has the commands, what to change in the generated app, and how to connect the two halves.
 
 ### Structure
 
@@ -34,11 +34,11 @@ A change is done when the commands for the half it touches pass with no warnings
 
 ### What the dev container can and cannot show
 
-The dev container suits the .NET code, the interface code and tests on a virtual display. Start anything that opens a window with `xvfb-run -a`, for example `xvfb-run -a npm run dev`. It cannot show how the app behaves on a real desktop: windows and menus, tray icons, notifications, file dialogs, the credential store, installers and updates. Try those on Windows and Linux before a release, and say which of them you have not tried.
+The dev container suits the .NET code, the interface code and tests on a virtual display. Start anything that opens a window with `xvfb-run -a`, for example `ELECTRON_DISABLE_SANDBOX=1 xvfb-run -a npm run dev` (only in the container: its runtime blocks Chromium's process sandbox). It cannot show how the app behaves on a real desktop: windows and menus, tray icons, notifications, file dialogs, the credential store, installers and updates. Try those on Windows and Linux before a release, and say which of them you have not tried.
 
 ### Desktop skills
 
-`css-design-system`.
+`electron-dotnet`, `css-design-system`.
 
 ### Desktop ask-first triggers
 

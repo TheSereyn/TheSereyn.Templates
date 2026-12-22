@@ -4,7 +4,7 @@
 
 - Business rules live in C# feature projects. A rule in a React component, the preload script or the main process is in the wrong place.
 - The preload API names what the user can do (`orders.list()`), not how it travels. It never exposes a general "send any message" function.
-- Contract records change in both halves in the same commit.
+- Contract records change in both halves in the same commit (see `electron-dotnet`).
 
 ### TypeScript
 
