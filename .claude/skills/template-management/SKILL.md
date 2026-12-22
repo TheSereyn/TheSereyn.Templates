@@ -61,6 +61,7 @@ the same skill.
 Some files are built from pieces that layers add, using the add rule alone:
 
 - **`/setup` steps** — `.claude/skills/setup/SKILL.md` (universal) runs every file in `.claude/skills/setup/steps/` in name order. A layer adds a step by adding a file there, numbered to fall in the right place (for example `layers/dotnet/.claude/skills/setup/steps/30-dotnet.md`). The universal steps are `10-identity`, `20-stack`, `25-languages` (only when no language layer set up the container), `40-compliance`, `50-github`, `80-readme` and `90-check-and-commit`.
+- **CSS framework rules** — the `css-design-system` skill (ui) holds the shared CSS guidance. A layer for one UI framework adds its rules as a file named after the framework in the same folder (for example `blazor.md`).
 - **Dev container setup** — `.devcontainer/post-create.sh` (universal) runs the shared setup, installs the plugins in `enabledPlugins`, then runs each `.devcontainer/post-create.d/*.sh` in name order (for example `20-dotnet.sh`, `50-playwright.sh`).
 - **Plugins** — a layer enables a plugin by adding it to `enabledPlugins` in `.claude/settings.merge.json`. `post-create.sh` installs it.
 
